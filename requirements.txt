@@ -10,3 +10,4 @@ torchvision
 pyyaml
 scikit-learn
 matplotlib
+h5py

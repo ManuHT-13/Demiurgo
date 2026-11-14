@@ -1,0 +1,145 @@
+{
+  "factor": "shape",
+  "training_label_mode": "random_train",
+  "random_label_seed": 420,
+  "random_train_labels_path": "data\\processed\\3dshapes_shape_random_train_labels_seed420.npz",
+  "train_sample_count": 512,
+  "full_train_sample_count": 336000,
+  "train_subset_path": "data\\processed\\3dshapes_shape_train_subset_seed43_n512.npz",
+  "train_subset_seed": 43,
+  "class_values": [
+    0.0,
+    1.0,
+    2.0,
+    3.0
+  ],
+  "class_names": [
+    "shape=0",
+    "shape=1",
+    "shape=2",
+    "shape=3"
+  ],
+  "seed": 42,
+  "split_path": "data/processed/3dshapes_shape_split_seed42.npz",
+  "best_epoch": 21,
+  "best_training_metrics": {
+    "loss": 1.3434315919876099,
+    "accuracy": 31.640625
+  },
+  "validation": {
+    "loss": 1.3981098090277777,
+    "accuracy": 28.131944444444443,
+    "correct": 20255,
+    "support": 72000,
+    "per_class_accuracy": {
+      "shape=0": {
+        "accuracy": 0.14444444444444443,
+        "correct": 26,
+        "support": 18000
+      },
+      "shape=1": {
+        "accuracy": 73.08333333333333,
+        "correct": 13155,
+        "support": 18000
+      },
+      "shape=2": {
+        "accuracy": 26.57777777777778,
+        "correct": 4784,
+        "support": 18000
+      },
+      "shape=3": {
+        "accuracy": 12.722222222222221,
+        "correct": 2290,
+        "support": 18000
+      }
+    }
+  },
+  "test": {
+    "loss": 1.3983406032986112,
+    "accuracy": 28.05,
+    "correct": 20196,
+    "support": 72000,
+    "per_class_accuracy": {
+      "shape=0": {
+        "accuracy": 0.22777777777777777,
+        "correct": 41,
+        "support": 18000
+      },
+      "shape=1": {
+        "accuracy": 72.91666666666667,
+        "correct": 13125,
+        "support": 18000
+      },
+      "shape=2": {
+        "accuracy": 26.283333333333335,
+        "correct": 4731,
+        "support": 18000
+      },
+      "shape=3": {
+        "accuracy": 12.772222222222222,
+        "correct": 2299,
+        "support": 18000
+      }
+    }
+  },
+  "runtime_estimate": {
+    "training_label_mode": "random_train",
+    "random_label_seed": 420,
+    "random_train_labels_path": "data\\processed\\3dshapes_shape_random_train_labels_seed420.npz",
+    "device": "cuda",
+    "batch_size": 32,
+    "num_workers": 0,
+    "train_samples": 512,
+    "full_train_samples": 336000,
+    "train_subset_path": "data\\processed\\3dshapes_shape_train_subset_seed43_n512.npz",
+    "train_subset_seed": 43,
+    "validation_samples": 72000,
+    "test_samples": 72000,
+    "benchmark_train_batches": 16,
+    "benchmark_validation_batches": 20,
+    "train_loss": 6.509739875793457,
+    "train_accuracy": 22.8515625,
+    "benchmark_validation": {
+      "loss": 21700.2203125,
+      "accuracy": 27.5,
+      "correct": 176,
+      "support": 640,
+      "per_class_accuracy": {
+        "shape=0": {
+          "accuracy": 0.0,
+          "correct": 0,
+          "support": 161
+        },
+        "shape=1": {
+          "accuracy": 100.0,
+          "correct": 176,
+          "support": 176
+        },
+        "shape=2": {
+          "accuracy": 0.0,
+          "correct": 0,
+          "support": 157
+        },
+        "shape=3": {
+          "accuracy": 0.0,
+          "correct": 0,
+          "support": 146
+        }
+      }
+    },
+    "image_load_seconds": 26.326007100054994,
+    "measured_train_seconds": 0.5787759999511763,
+    "measured_train_eval_seconds": 0.10423749999608845,
+    "measured_validation_seconds": 0.06486569996923208,
+    "estimated_train_step_seconds_per_epoch": 0.5787759999511763,
+    "estimated_train_eval_seconds_per_epoch": 0.10423749999608845,
+    "estimated_train_seconds_per_epoch": 0.6830134999472648,
+    "estimated_validation_seconds_per_epoch": 7.297391246538609,
+    "estimated_epoch_seconds": 7.980404746485874,
+    "estimated_test_seconds": 7.297391246538609,
+    "estimated_total_seconds_including_load_and_test": 831.663872995181,
+    "configured_epochs": 100,
+    "max_runtime_seconds": 3600.0,
+    "fits_runtime_budget": true
+  }
+}

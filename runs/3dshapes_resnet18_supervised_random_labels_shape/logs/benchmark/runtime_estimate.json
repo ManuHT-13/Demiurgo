@@ -1,0 +1,54 @@
+{
+  "training_label_mode": "random_train",
+  "random_label_seed": 420,
+  "random_train_labels_path": "data\\processed\\3dshapes_shape_random_train_labels_seed420.npz",
+  "device": "cuda",
+  "batch_size": 128,
+  "num_workers": 0,
+  "train_samples": 336000,
+  "validation_samples": 72000,
+  "test_samples": 72000,
+  "benchmark_train_batches": 50,
+  "benchmark_validation_batches": 20,
+  "train_loss": 2.5290231323242187,
+  "train_accuracy": 25.515625,
+  "benchmark_validation": {
+    "loss": 1.5997929573059082,
+    "accuracy": 24.84375,
+    "correct": 636,
+    "support": 2560,
+    "per_class_accuracy": {
+      "shape=0": {
+        "accuracy": 79.96894409937889,
+        "correct": 515,
+        "support": 644
+      },
+      "shape=1": {
+        "accuracy": 0.0,
+        "correct": 0,
+        "support": 660
+      },
+      "shape=2": {
+        "accuracy": 19.966996699669966,
+        "correct": 121,
+        "support": 606
+      },
+      "shape=3": {
+        "accuracy": 0.0,
+        "correct": 0,
+        "support": 650
+      }
+    }
+  },
+  "image_load_seconds": 26.69896119995974,
+  "measured_train_seconds": 1.2513437001034617,
+  "measured_validation_seconds": 0.23219859995879233,
+  "estimated_train_seconds_per_epoch": 65.69554425543174,
+  "estimated_validation_seconds_per_epoch": 6.536390588840004,
+  "estimated_epoch_seconds": 72.23193484427175,
+  "estimated_test_seconds": 6.536390588840004,
+  "estimated_total_seconds_including_load_and_test": 755.5547002315172,
+  "configured_epochs": 10,
+  "max_runtime_seconds": 3600.0,
+  "fits_runtime_budget": true
+}

@@ -1,0 +1,708 @@
+"""Train a supervised ResNet-18 on one 3D Shapes latent factor."""
+
+import argparse
+import csv
+import itertools
+import json
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+import torch
+import torch.nn as nn
+import yaml
+from torch.utils.data import DataLoader
+
+from demiurgo.data.shapes3d import (
+    FACTOR_COLUMNS,
+    InMemoryShapes3DDataset,
+    encode_factor_values,
+    inspect_hdf5,
+    load_or_create_split,
+    load_or_create_random_train_labels,
+    load_images_uint8,
+    read_factor_values,
+)
+from demiurgo.models.resnet import get_resnet18
+from demiurgo.utils.seed import set_seed
+
+
+def load_config(config_path: str | Path) -> dict:
+    with Path(config_path).open("r", encoding="utf-8") as config_file:
+        return yaml.safe_load(config_file)
+
+
+def build_loader(
+    images: torch.Tensor,
+    indices: np.ndarray,
+    class_indices: np.ndarray,
+    batch_size: int,
+    num_workers: int,
+    pin_memory: bool,
+    shuffle: bool,
+    seed: int,
+) -> DataLoader:
+    if num_workers != 0:
+        raise ValueError(
+            "The in-memory Windows loader requires num_workers=0 to avoid copying "
+            "the full image tensor into worker processes"
+        )
+    dataset = InMemoryShapes3DDataset(images, indices, class_indices)
+    generator = torch.Generator().manual_seed(seed)
+    return DataLoader(
+        dataset,
+        batch_size=batch_size,
+        shuffle=shuffle,
+        num_workers=0,
+        pin_memory=pin_memory,
+        generator=generator,
+    )
+
+
+def prepare_batch(
+    images: torch.Tensor,
+    labels: torch.Tensor,
+    device: torch.device,
+    mean: torch.Tensor,
+    std: torch.Tensor,
+) -> tuple[torch.Tensor, torch.Tensor]:
+    images = images.to(device, non_blocking=True).to(torch.float32).div_(255.0)
+    images.sub_(mean).div_(std)
+    return images, labels.to(device, non_blocking=True)
+
+
+def train_one_epoch(
+    model: nn.Module,
+    loader: DataLoader,
+    optimizer: torch.optim.Optimizer,
+    criterion: nn.Module,
+    device: torch.device,
+    mean: torch.Tensor,
+    std: torch.Tensor,
+    scaler: torch.amp.GradScaler,
+    use_amp: bool,
+    label: str,
+    progress_interval: int,
+    max_batches: int | None = None,
+) -> tuple[float, float, int]:
+    model.train()
+    loss_sum = torch.zeros((), device=device)
+    correct = torch.zeros((), dtype=torch.int64, device=device)
+    sample_count = 0
+    started_at = time.perf_counter()
+    batches = loader if max_batches is None else itertools.islice(loader, max_batches)
+
+    for batch_number, (images, labels) in enumerate(batches, start=1):
+        images, labels = prepare_batch(images, labels, device, mean, std)
+        optimizer.zero_grad(set_to_none=True)
+        with torch.autocast(device_type=device.type, enabled=use_amp):
+            logits = model(images)
+            loss = criterion(logits, labels)
+        scaler.scale(loss).backward()
+        scaler.step(optimizer)
+        scaler.update()
+
+        sample_count += labels.size(0)
+        loss_sum.add_(loss.detach() * labels.size(0))
+        correct.add_((logits.argmax(dim=1) == labels).sum())
+
+        if batch_number % progress_interval == 0:
+            synchronize_device(device)
+            elapsed = time.perf_counter() - started_at
+            print(
+                f"{label}: batch {batch_number}/{max_batches or len(loader)}, "
+                f"elapsed={elapsed:.1f}s, "
+                f"throughput={sample_count / elapsed:.1f} images/s"
+            )
+
+    if sample_count == 0:
+        raise ValueError("Training loader yielded no batches")
+    return (
+        float(loss_sum.item()) / sample_count,
+        100.0 * int(correct.item()) / sample_count,
+        batch_number,
+    )
+
+
+@torch.no_grad()
+def evaluate_model(
+    model: nn.Module,
+    loader: DataLoader,
+    criterion: nn.Module,
+    device: torch.device,
+    mean: torch.Tensor,
+    std: torch.Tensor,
+    class_names: list[str],
+    label: str = "Validation",
+    progress_interval: int = 20,
+    max_batches: int | None = None,
+) -> dict:
+    model.eval()
+    loss_sum = torch.zeros((), device=device)
+    confusion = torch.zeros(
+        (len(class_names), len(class_names)), dtype=torch.int64, device=device
+    )
+    sample_count = 0
+    started_at = time.perf_counter()
+    batches = loader if max_batches is None else itertools.islice(loader, max_batches)
+
+    for batch_number, (images, labels) in enumerate(batches, start=1):
+        images, labels = prepare_batch(images, labels, device, mean, std)
+        logits = model(images)
+        loss = criterion(logits, labels)
+        predictions = logits.argmax(dim=1)
+        sample_count += labels.size(0)
+        loss_sum.add_(loss.detach() * labels.size(0))
+        confusion.add_(
+            torch.bincount(
+                labels * len(class_names) + predictions,
+                minlength=len(class_names) ** 2,
+            ).reshape(len(class_names), len(class_names))
+        )
+
+        if batch_number % progress_interval == 0:
+            synchronize_device(device)
+            elapsed = time.perf_counter() - started_at
+            print(
+                f"{label}: batch {batch_number}/{max_batches or len(loader)}, "
+                f"elapsed={elapsed:.1f}s"
+            )
+
+    if sample_count == 0:
+        raise ValueError(f"{label} loader yielded no batches")
+    confusion = confusion.cpu().numpy()
+    correct_by_class = np.diag(confusion)
+    support_by_class = confusion.sum(axis=1)
+
+    per_class = {}
+    for class_index, class_name in enumerate(class_names):
+        support = int(support_by_class[class_index])
+        per_class[class_name] = {
+            "accuracy": (
+                100.0 * int(correct_by_class[class_index]) / support if support else None
+            ),
+            "correct": int(correct_by_class[class_index]),
+            "support": support,
+        }
+
+    total_correct = int(correct_by_class.sum())
+    return {
+        "loss": float(loss_sum.item()) / sample_count,
+        "accuracy": 100.0 * total_correct / sample_count,
+        "correct": total_correct,
+        "support": sample_count,
+        "per_class_accuracy": per_class,
+    }
+
+
+def synchronize_device(device: torch.device) -> None:
+    if device.type == "cuda":
+        torch.cuda.synchronize(device)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--config", default="configs/config_3dshapes_supervised.yaml")
+    parser.add_argument(
+        "--inspect-only",
+        action="store_true",
+        help="Inspect HDF5 structure and all factor ranges without training",
+    )
+    parser.add_argument(
+        "--benchmark",
+        action="store_true",
+        help="Measure configured train and validation batches without running full epochs",
+    )
+    args = parser.parse_args()
+    config = load_config(args.config)
+    h5_path = Path(config["data"]["h5_path"])
+    if not h5_path.is_file():
+        raise FileNotFoundError(
+            f"Dataset not found at {h5_path}. Download it with: "
+            "python scripts/download_3dshapes.py"
+        )
+
+    if args.inspect_only:
+        print(json.dumps(inspect_hdf5(h5_path), indent=2))
+        return
+
+    data_config = config["data"]
+    training_config = config["training"]
+    factor = data_config["factor"]
+    if factor not in FACTOR_COLUMNS:
+        raise ValueError(f"factor must be one of {FACTOR_COLUMNS}")
+    if config["model"].get("pretrained", False):
+        raise ValueError("3D Shapes experiments require ResNet-18 initialized from scratch")
+
+    factor_values = read_factor_values(h5_path, factor)
+    class_values, class_indices = encode_factor_values(factor_values)
+    class_names = [f"{factor}={value:g}" for value in class_values]
+    split_config = data_config["split"]
+    splits = load_or_create_split(
+        split_path=split_config["path"],
+        class_indices=class_indices,
+        class_values=class_values,
+        factor=factor,
+        seed=training_config["seed"],
+        train_fraction=split_config["train"],
+        val_fraction=split_config["val"],
+        test_fraction=split_config["test"],
+    )
+
+    train_indices = splits["train"]
+    val_indices = splits["val"]
+    if not train_indices.size or not val_indices.size:
+        raise ValueError("Training and validation splits must not be empty")
+
+    label_mode = data_config.get("training_label_mode", "correct")
+    train_target_indices = class_indices
+    random_label_seed = None
+    random_labels_path = None
+    if label_mode == "random_train":
+        random_label_seed = int(data_config["random_label_seed"])
+        random_labels_path = Path(data_config["random_train_labels_path"])
+        train_target_indices = load_or_create_random_train_labels(
+            random_labels_path,
+            class_indices,
+            train_indices,
+            random_label_seed,
+        )
+    elif label_mode != "correct":
+        raise ValueError("training_label_mode must be 'correct' or 'random_train'")
+
+    image_load_started = time.perf_counter()
+    images = load_images_uint8(
+        h5_path,
+        max_available_fraction=data_config["max_available_ram_fraction"],
+    )
+    if images.shape[0] != class_indices.size:
+        raise ValueError(
+            f"Image count {images.shape[0]} does not match labels {class_indices.size}"
+        )
+    image_load_seconds = time.perf_counter() - image_load_started
+
+    seed = int(training_config["seed"])
+    set_seed(seed)
+    if torch.cuda.is_available():
+        torch.backends.cudnn.deterministic = True
+        torch.backends.cudnn.benchmark = False
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    print(f"Device: {device}")
+    print(
+        f"Input images: {images.shape[0]} uint8 in RAM "
+        f"({images.numel() / 1024**3:.2f} GiB), loaded in {image_load_seconds:.1f}s"
+    )
+    print(
+        f"Loader: batch_size={data_config['loader']['batch_size']}, "
+        "num_workers=0, source=RAM"
+    )
+    print(
+        f"Samples: train={len(train_indices)}, val={len(val_indices)}, "
+        f"test={len(splits['test'])} (test is held out until final evaluation)"
+    )
+    print(f"Training labels: {label_mode}")
+
+    loader_config = data_config["loader"]
+    normalization = data_config["normalization"]
+    train_loader = build_loader(
+        images,
+        train_indices,
+        train_target_indices,
+        loader_config["batch_size"],
+        loader_config["num_workers"],
+        loader_config["pin_memory"] and device.type == "cuda",
+        True,
+        seed,
+    )
+    val_loader = build_loader(
+        images,
+        val_indices,
+        class_indices,
+        loader_config["batch_size"],
+        loader_config["num_workers"],
+        loader_config["pin_memory"] and device.type == "cuda",
+        False,
+        seed,
+    )
+
+    model = get_resnet18(
+        num_classes=len(class_values), pretrained=False, small_input=False
+    ).to(device)
+    mean = torch.tensor(normalization["mean"], dtype=torch.float32, device=device).view(1, 3, 1, 1)
+    std = torch.tensor(normalization["std"], dtype=torch.float32, device=device).view(1, 3, 1, 1)
+    criterion = nn.CrossEntropyLoss()
+    optimizer = torch.optim.SGD(
+        model.parameters(),
+        lr=training_config["learning_rate"],
+        momentum=training_config["momentum"],
+        weight_decay=training_config["weight_decay"],
+    )
+    epochs = int(training_config["epochs"])
+    scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=epochs)
+    use_amp = bool(training_config["mixed_precision"] and device.type == "cuda")
+    scaler = torch.amp.GradScaler(device.type, enabled=use_amp)
+
+    output_config = config["output"]
+    checkpoint_dir = Path(output_config["checkpoints_dir"])
+    log_dir = Path(output_config["logs_dir"])
+    if args.benchmark:
+        checkpoint_dir = checkpoint_dir / "benchmark"
+        log_dir = log_dir / "benchmark"
+    checkpoint_dir.mkdir(parents=True, exist_ok=True)
+    log_dir.mkdir(parents=True, exist_ok=True)
+    log_path = log_dir / "training_log.csv"
+    class_accuracy_columns = [
+        f"val_accuracy_{factor}_{value:g}" for value in class_values
+    ]
+    with log_path.open("w", newline="", encoding="utf-8") as log_file:
+        writer = csv.writer(log_file)
+        writer.writerow(
+            [
+                "epoch",
+                "train_loss",
+                "val_loss",
+                "val_accuracy",
+                "train_accuracy",
+                "train_time_s",
+                "val_time_s",
+                "epoch_time_s",
+                "lr",
+            ]
+            + class_accuracy_columns
+        )
+
+    progress_interval = int(training_config["progress_interval_batches"])
+    training_started = time.perf_counter()
+    max_runtime_seconds = float(training_config["max_runtime_minutes"]) * 60
+
+    if args.benchmark:
+        benchmark_train_limit = int(training_config["benchmark_train_batches"])
+        benchmark_val_limit = int(training_config["benchmark_val_batches"])
+
+        synchronize_device(device)
+        train_started = time.perf_counter()
+        train_loss, train_accuracy, measured_train_batches = train_one_epoch(
+            model,
+            train_loader,
+            optimizer,
+            criterion,
+            device,
+            mean,
+            std,
+            scaler,
+            use_amp,
+            label="Benchmark train",
+            progress_interval=progress_interval,
+            max_batches=benchmark_train_limit,
+        )
+        synchronize_device(device)
+        measured_train_seconds = time.perf_counter() - train_started
+
+        synchronize_device(device)
+        val_started = time.perf_counter()
+        validation = evaluate_model(
+            model,
+            val_loader,
+            criterion,
+            device,
+            mean,
+            std,
+            class_names,
+            label="Benchmark validation",
+            progress_interval=progress_interval,
+            max_batches=benchmark_val_limit,
+        )
+        synchronize_device(device)
+        measured_val_seconds = time.perf_counter() - val_started
+        measured_val_batches = min(benchmark_val_limit, len(val_loader))
+
+        estimated_train_seconds = (
+            measured_train_seconds * len(train_loader) / measured_train_batches
+        )
+        estimated_val_seconds = (
+            measured_val_seconds * len(val_loader) / measured_val_batches
+        )
+        estimated_test_seconds = (
+            measured_val_seconds
+            * int(np.ceil(len(splits["test"]) / loader_config["batch_size"]))
+            / measured_val_batches
+        )
+        estimated_epoch_seconds = estimated_train_seconds + estimated_val_seconds
+        estimated_total_seconds = (
+            image_load_seconds
+            + int(training_config["epochs"]) * estimated_epoch_seconds
+            + estimated_test_seconds
+        )
+        benchmark_summary = {
+            "training_label_mode": label_mode,
+            "random_label_seed": random_label_seed,
+            "random_train_labels_path": (
+                str(random_labels_path) if random_labels_path is not None else None
+            ),
+            "device": str(device),
+            "batch_size": int(loader_config["batch_size"]),
+            "num_workers": 0,
+            "train_samples": int(len(train_indices)),
+            "validation_samples": int(len(val_indices)),
+            "test_samples": int(len(splits["test"])),
+            "benchmark_train_batches": measured_train_batches,
+            "benchmark_validation_batches": measured_val_batches,
+            "train_loss": train_loss,
+            "train_accuracy": train_accuracy,
+            "benchmark_validation": validation,
+            "image_load_seconds": image_load_seconds,
+            "measured_train_seconds": measured_train_seconds,
+            "measured_validation_seconds": measured_val_seconds,
+            "estimated_train_seconds_per_epoch": estimated_train_seconds,
+            "estimated_validation_seconds_per_epoch": estimated_val_seconds,
+            "estimated_epoch_seconds": estimated_epoch_seconds,
+            "estimated_test_seconds": estimated_test_seconds,
+            "estimated_total_seconds_including_load_and_test": estimated_total_seconds,
+            "configured_epochs": int(training_config["epochs"]),
+            "max_runtime_seconds": max_runtime_seconds,
+            "fits_runtime_budget": estimated_total_seconds <= max_runtime_seconds,
+        }
+        with (log_dir / "runtime_estimate.json").open("w", encoding="utf-8") as summary_file:
+            json.dump(benchmark_summary, summary_file, indent=2)
+        with log_path.open("a", newline="", encoding="utf-8") as log_file:
+            csv.writer(log_file).writerow(
+                [
+                    "benchmark",
+                    train_loss,
+                    validation["loss"],
+                    validation["accuracy"],
+                    train_accuracy,
+                    measured_train_seconds,
+                    measured_val_seconds,
+                    measured_train_seconds + measured_val_seconds,
+                    optimizer.param_groups[0]["lr"],
+                ]
+                + [
+                    validation["per_class_accuracy"][name]["accuracy"]
+                    for name in class_names
+                ]
+            )
+        print(
+            f"Measured 50-batch estimate: train={estimated_train_seconds / 60:.2f} "
+            f"min/epoch, validation={estimated_val_seconds / 60:.2f} min/epoch."
+        )
+        print(
+            f"Estimated {training_config['epochs']} epochs + one test evaluation: "
+            f"{estimated_total_seconds / 60:.1f} min including {image_load_seconds:.1f}s image loading."
+        )
+        print(
+            "Fits 60-minute budget: "
+            f"{benchmark_summary['fits_runtime_budget']}"
+        )
+        return
+
+    best_val_accuracy = -1.0
+    best_epoch = 0
+    last_epoch = 0
+    benchmark_path = Path(output_config["logs_dir"]) / "benchmark" / "runtime_estimate.json"
+    if not benchmark_path.is_file():
+        raise FileNotFoundError(
+            "Run the batch benchmark first with --benchmark before full training"
+        )
+    with benchmark_path.open("r", encoding="utf-8") as benchmark_file:
+        runtime_estimate = json.load(benchmark_file)
+    if not runtime_estimate["fits_runtime_budget"]:
+        raise RuntimeError(
+            "The benchmark estimates the requested run will exceed the configured "
+            "runtime budget; full training was not started."
+        )
+    expected_epoch_seconds = runtime_estimate["estimated_epoch_seconds"]
+    for epoch in range(1, epochs + 1):
+        elapsed_before_epoch = time.perf_counter() - training_started
+        if elapsed_before_epoch + expected_epoch_seconds > max_runtime_seconds:
+            print(
+                f"Stopping before epoch {epoch}: estimated remaining time would "
+                "exceed the runtime budget."
+            )
+            break
+
+        synchronize_device(device)
+        train_started = time.perf_counter()
+        train_loss, train_accuracy, _ = train_one_epoch(
+            model,
+            train_loader,
+            optimizer,
+            criterion,
+            device,
+            mean,
+            std,
+            scaler,
+            use_amp,
+            label=f"Epoch {epoch}/{epochs}",
+            progress_interval=progress_interval,
+        )
+        synchronize_device(device)
+        train_elapsed = time.perf_counter() - train_started
+
+        val_started = time.perf_counter()
+        validation = evaluate_model(
+            model,
+            val_loader,
+            criterion,
+            device,
+            mean,
+            std,
+            class_names,
+            label=f"Epoch {epoch}/{epochs} validation",
+            progress_interval=progress_interval,
+        )
+        synchronize_device(device)
+        val_elapsed = time.perf_counter() - val_started
+        epoch_elapsed = train_elapsed + val_elapsed
+        last_epoch = epoch
+        scheduler.step()
+        learning_rate = optimizer.param_groups[0]["lr"]
+        print(
+            f"Epoch {epoch}/{epochs}: train_loss={train_loss:.4f}, "
+            f"train_accuracy={train_accuracy:.2f}%, "
+            f"val_accuracy={validation['accuracy']:.2f}%, "
+            f"train_time={train_elapsed:.1f}s, val_time={val_elapsed:.1f}s"
+        )
+        with log_path.open("a", newline="", encoding="utf-8") as log_file:
+            csv.writer(log_file).writerow(
+                [
+                    epoch,
+                    train_loss,
+                    validation["loss"],
+                    validation["accuracy"],
+                    train_accuracy,
+                    train_elapsed,
+                    val_elapsed,
+                    epoch_elapsed,
+                    learning_rate,
+                ]
+                + [
+                    validation["per_class_accuracy"][name]["accuracy"]
+                    for name in class_names
+                ]
+            )
+
+        if validation["accuracy"] > best_val_accuracy:
+            best_val_accuracy = validation["accuracy"]
+            best_epoch = epoch
+            torch.save(
+                {
+                    "epoch": epoch,
+                    "model_state_dict": model.state_dict(),
+                    "config": config,
+                    "seed": seed,
+                    "factor": factor,
+                    "training_label_mode": label_mode,
+                    "random_label_seed": random_label_seed,
+                    "random_train_labels_path": (
+                        str(random_labels_path)
+                        if random_labels_path is not None
+                        else None
+                    ),
+                    "class_values": class_values.tolist(),
+                    "class_names": class_names,
+                    "split_path": str(split_config["path"]),
+                    "validation_metrics": validation,
+                    "runtime_estimate": runtime_estimate,
+                },
+                checkpoint_dir / "best_model.pt",
+            )
+
+    torch.save(
+        {
+            "epoch": last_epoch,
+            "model_state_dict": model.state_dict(),
+            "config": config,
+            "seed": seed,
+            "factor": factor,
+            "training_label_mode": label_mode,
+            "random_label_seed": random_label_seed,
+            "random_train_labels_path": (
+                str(random_labels_path) if random_labels_path is not None else None
+            ),
+            "class_values": class_values.tolist(),
+            "class_names": class_names,
+            "split_path": str(split_config["path"]),
+            "runtime_estimate": runtime_estimate,
+        },
+        checkpoint_dir / "last_model.pt",
+    )
+
+    best_checkpoint = torch.load(
+        checkpoint_dir / "best_model.pt", map_location=device, weights_only=False
+    )
+    model.load_state_dict(best_checkpoint["model_state_dict"])
+    final_validation = best_checkpoint["validation_metrics"]
+    metrics = {
+        "factor": factor,
+        "training_label_mode": label_mode,
+        "random_label_seed": random_label_seed,
+        "random_train_labels_path": (
+            str(random_labels_path) if random_labels_path is not None else None
+        ),
+        "class_values": class_values.tolist(),
+        "class_names": class_names,
+        "seed": seed,
+        "split_path": str(split_config["path"]),
+        "best_epoch": best_epoch,
+        "validation": final_validation,
+        "test": None,
+        "runtime_estimate": runtime_estimate,
+    }
+
+    test_loader = build_loader(
+        images,
+        splits["test"],
+        class_indices,
+        loader_config["batch_size"],
+        loader_config["num_workers"],
+        loader_config["pin_memory"] and device.type == "cuda",
+        False,
+        seed,
+    )
+    metrics["test"] = evaluate_model(
+        model,
+        test_loader,
+        criterion,
+        device,
+        mean,
+        std,
+        class_names,
+        label="Final test",
+        progress_interval=progress_interval,
+    )
+    print(f"Final test accuracy: {metrics['test']['accuracy']:.2f}%")
+
+    metrics_path = log_dir / "final_metrics.json"
+    with metrics_path.open("w", encoding="utf-8") as metrics_file:
+        json.dump(metrics, metrics_file, indent=2)
+    project_root = Path(__file__).resolve().parents[3]
+    exporter_path = project_root / "scripts" / "export_3dshapes_results.py"
+    results_dir = Path(
+        output_config.get(
+            "results_dir", Path("results") / config["experiment_name"]
+        )
+    )
+    subprocess.run(
+        [
+            sys.executable,
+            str(exporter_path),
+            "--metrics",
+            str(metrics_path),
+            "--training-log",
+            str(log_path),
+            "--output-dir",
+            str(results_dir),
+        ],
+        cwd=project_root,
+        check=True,
+    )
+    print(f"Best validation accuracy: {final_validation['accuracy']:.2f}%")
+    print(f"Metrics saved to {metrics_path}")
+    print(f"Results exported to {results_dir}")
+
+
+if __name__ == "__main__":
+    main()

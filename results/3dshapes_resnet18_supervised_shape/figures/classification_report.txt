@@ -1,0 +1,20 @@
+3D Shapes supervised with correct labels ResNet-18 classification report
+Factor: shape
+Training label mode: correct
+Seed: 42
+Best epoch: 1
+
+Validation accuracy: 100.00% (72000/72000)
+Validation loss: 0.00143875
+
+Test accuracy: 100.00% (72000/72000)
+Test loss: 0.00142946
+
+Per-class metrics
+class,validation_accuracy,validation_correct,validation_support,test_accuracy,test_correct,test_support
+shape=0,100.00%,18000,18000,100.00%,18000,18000
+shape=1,100.00%,18000,18000,100.00%,18000,18000
+shape=2,100.00%,18000,18000,100.00%,18000,18000
+shape=3,100.00%,18000,18000,100.00%,18000,18000
+
+The test confusion matrix is diagonal because every saved per-class correct count equals its support. It was reconstructed from saved aggregate metrics; test inference was not rerun.

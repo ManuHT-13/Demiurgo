@@ -1,0 +1,51 @@
+{
+  "device": "cuda",
+  "batch_size": 128,
+  "num_workers": 0,
+  "train_samples": 336000,
+  "validation_samples": 72000,
+  "test_samples": 72000,
+  "benchmark_train_batches": 50,
+  "benchmark_validation_batches": 20,
+  "train_loss": 2.5048696899414065,
+  "train_accuracy": 27.890625,
+  "benchmark_validation": {
+    "loss": 1.4110308647155763,
+    "accuracy": 33.671875,
+    "correct": 862,
+    "support": 2560,
+    "per_class_accuracy": {
+      "shape=0": {
+        "accuracy": 0.3105590062111801,
+        "correct": 2,
+        "support": 644
+      },
+      "shape=1": {
+        "accuracy": 84.6969696969697,
+        "correct": 559,
+        "support": 660
+      },
+      "shape=2": {
+        "accuracy": 19.141914191419144,
+        "correct": 116,
+        "support": 606
+      },
+      "shape=3": {
+        "accuracy": 28.46153846153846,
+        "correct": 185,
+        "support": 650
+      }
+    }
+  },
+  "image_load_seconds": 26.292468099971302,
+  "measured_train_seconds": 1.3105820999480784,
+  "measured_validation_seconds": 0.22423009993508458,
+  "estimated_train_seconds_per_epoch": 68.80556024727412,
+  "estimated_validation_seconds_per_epoch": 6.312077313172631,
+  "estimated_epoch_seconds": 75.11763756044675,
+  "estimated_test_seconds": 6.312077313172631,
+  "estimated_total_seconds_including_load_and_test": 783.7809210176114,
+  "configured_epochs": 10,
+  "max_runtime_seconds": 3600.0,
+  "fits_runtime_budget": true
+}

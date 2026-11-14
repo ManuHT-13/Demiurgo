@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "demiurgo"
 version = "0.1.0"
 requires-python = ">=3.10"
-dependencies = ["torch", "torchvision", "numpy", "pandas", "pyyaml", "matplotlib", "tqdm"]
+dependencies = ["torch", "torchvision", "numpy", "pandas", "pyyaml", "matplotlib", "tqdm", "h5py"]
 
 [project.optional-dependencies]
 dev = ["pytest"]

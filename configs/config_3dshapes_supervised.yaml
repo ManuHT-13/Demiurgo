@@ -1,0 +1,37 @@
+experiment_name: "3dshapes_resnet18_supervised_shape"
+
+data:
+  h5_path: "data/raw/3dshapes.h5"
+  factor: "shape"
+  max_available_ram_fraction: 0.6
+  split:
+    path: "data/processed/3dshapes_shape_split_seed42.npz"
+    train: 0.70
+    val: 0.15
+    test: 0.15
+  loader:
+    batch_size: 128
+    num_workers: 0
+    pin_memory: true
+  normalization:
+    mean: [0.5, 0.5, 0.5]
+    std: [0.5, 0.5, 0.5]
+model:
+  pretrained: false
+
+training:
+  epochs: 10
+  max_runtime_minutes: 60
+  benchmark_train_batches: 50
+  benchmark_val_batches: 20
+  progress_interval_batches: 20
+  learning_rate: 0.1
+  momentum: 0.9
+  weight_decay: 0.0005
+  mixed_precision: true
+  seed: 42
+
+output:
+  checkpoints_dir: "experiments/3dshapes_resnet18_supervised_shape/checkpoints"
+  logs_dir: "runs/3dshapes_resnet18_supervised_shape/logs"
+  results_dir: "results/3dshapes_resnet18_supervised_shape"

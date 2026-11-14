@@ -1,0 +1,2 @@
+epoch,train_loss,val_loss,val_accuracy,train_accuracy,train_time_s,val_time_s,epoch_time_s,lr,val_accuracy_shape_0,val_accuracy_shape_1,val_accuracy_shape_2,val_accuracy_shape_3
+benchmark,2.5048696899414065,1.4110308647155763,33.671875,27.890625,1.3105820999480784,0.22423009993508458,1.534812199883163,0.1,0.3105590062111801,84.6969696969697,19.141914191419144,28.46153846153846

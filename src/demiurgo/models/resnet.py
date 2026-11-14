@@ -28,7 +28,11 @@ import torch.nn as nn
 import torchvision.models as models
 
 
-def get_resnet18(num_classes: int = 10, pretrained: bool = False) -> nn.Module:
+def get_resnet18(
+    num_classes: int = 10,
+    pretrained: bool = False,
+    small_input: bool = True,
+) -> nn.Module:
     """
     Creates a ResNet-18 model adapted for CIFAR-10.
 
@@ -42,22 +46,25 @@ def get_resnet18(num_classes: int = 10, pretrained: bool = False) -> nn.Module:
             learns from CIFAR-10, without any influence from ImageNet,
             making the comparison with the memorization and SimCLR
             scenarios cleaner and more meaningful
+        small_input: If True, replace the ImageNet stem with a 3x3 stride-1
+            convolution and remove max-pooling. Keep the standard stem for
+            larger inputs when a lower-compute model is preferred.
 
     Returns:
         A nn.Module model ready for training
     """
     model = models.resnet18(weights="IMAGENET1K_V1" if pretrained else None)
 
-    # Adaptation for small (32×32) images
-    model.conv1 = nn.Conv2d(
-        in_channels=3,
-        out_channels=64,
-        kernel_size=3,
-        stride=1,
-        padding=1,
-        bias=False,
-    )
-    model.maxpool = nn.Identity()  # Remove the initial max-pooling layer
+    if small_input:
+        model.conv1 = nn.Conv2d(
+            in_channels=3,
+            out_channels=64,
+            kernel_size=3,
+            stride=1,
+            padding=1,
+            bias=False,
+        )
+        model.maxpool = nn.Identity()
 
     # Classification head
     # "fc" is the final fully connected layer. We replace it so that
