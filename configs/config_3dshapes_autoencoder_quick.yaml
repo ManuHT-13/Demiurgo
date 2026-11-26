@@ -1,0 +1,33 @@
+experiment_name: "3dshapes_conv_autoencoder_quick"
+
+data:
+  h5_path: "data/raw/3dshapes.h5"
+  split:
+    path: "data/processed/3dshapes_unsupervised_split_seed42.npz"
+    train: 0.70
+    val: 0.15
+    test: 0.15
+  loader:
+    batch_size: 64
+    num_workers: 0
+    pin_memory: true
+
+model:
+  latent_dim: 64
+
+training:
+  epochs: 3
+  learning_rate: 0.001
+  seed: 42
+  device: "auto"
+  train_sample_size: 5000
+  train_subset_seed: 43
+  validation_sample_size: 1000
+  validation_subset_seed: 44
+  progress_interval_batches: 20
+  reconstruction_count: 8
+
+output:
+  checkpoints_dir: "experiments/3dshapes_conv_autoencoder_quick/checkpoints"
+  logs_dir: "runs/3dshapes_conv_autoencoder_quick/logs"
+  results_dir: "results/3dshapes_conv_autoencoder_quick"

@@ -599,6 +599,7 @@ def main() -> None:
     best_val_accuracy = -1.0
     best_epoch = 0
     last_epoch = 0
+    last_training_metrics = None
     benchmark_path = Path(output_config["logs_dir"]) / "benchmark" / "runtime_estimate.json"
     if not benchmark_path.is_file():
         raise FileNotFoundError(
@@ -663,6 +664,21 @@ def main() -> None:
             synchronize_device(device)
             train_eval_elapsed = time.perf_counter() - train_eval_started
             reported_train_accuracy = train_evaluation["accuracy"]
+        epoch_training_metrics = {
+            "loss": train_loss,
+            "step_accuracy": train_accuracy,
+            "post_epoch_evaluation": (
+                {
+                    "loss": train_evaluation["loss"],
+                    "accuracy": train_evaluation["accuracy"],
+                    "correct": train_evaluation["correct"],
+                    "support": train_evaluation["support"],
+                }
+                if train_evaluation is not None
+                else None
+            ),
+        }
+        last_training_metrics = epoch_training_metrics
 
         val_started = time.perf_counter()
         validation = evaluate_model(
@@ -738,14 +754,7 @@ def main() -> None:
                         else None
                     ),
                     "train_subset_seed": train_subset_seed,
-                    "training_metrics": (
-                        {
-                            "loss": train_evaluation["loss"],
-                            "accuracy": train_evaluation["accuracy"],
-                        }
-                        if train_evaluation is not None
-                        else None
-                    ),
+                    "training_metrics": epoch_training_metrics,
                     "class_values": class_values.tolist(),
                     "class_names": class_names,
                     "split_path": str(split_config["path"]),
@@ -773,6 +782,7 @@ def main() -> None:
                 str(train_subset_path) if train_subset_path is not None else None
             ),
             "train_subset_seed": train_subset_seed,
+            "training_metrics": last_training_metrics,
             "class_values": class_values.tolist(),
             "class_names": class_names,
             "split_path": str(split_config["path"]),
@@ -805,6 +815,7 @@ def main() -> None:
         "split_path": str(split_config["path"]),
         "best_epoch": best_epoch,
         "best_training_metrics": best_checkpoint.get("training_metrics"),
+        "last_training_metrics": last_training_metrics,
         "validation": final_validation,
         "test": None,
         "runtime_estimate": runtime_estimate,

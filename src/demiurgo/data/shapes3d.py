@@ -398,13 +398,21 @@ class Shapes3DDataset(Dataset):
         self,
         h5_path: str | Path,
         indices: np.ndarray,
-        class_indices: np.ndarray,
+        class_indices: np.ndarray | None = None,
         transform=None,
+        return_labels: bool = True,
     ) -> None:
+        if return_labels and class_indices is None:
+            raise ValueError("class_indices are required when return_labels is True")
         self.h5_path = str(h5_path)
         self.indices = np.asarray(indices, dtype=np.int64)
-        self.class_indices = np.asarray(class_indices, dtype=np.int64)
+        self.class_indices = (
+            np.asarray(class_indices, dtype=np.int64)
+            if class_indices is not None
+            else None
+        )
         self.transform = transform
+        self.return_labels = return_labels
         self._h5_file = None
         self._h5_pid = None
 
@@ -424,12 +432,14 @@ class Shapes3DDataset(Dataset):
             self._h5_pid = process_id
         return self._h5_file
 
-    def __getitem__(self, item: int) -> tuple[torch.Tensor, int]:
+    def __getitem__(self, item: int) -> torch.Tensor | tuple[torch.Tensor, int]:
         sample_index = int(self.indices[item])
         image = np.asarray(self._get_h5_file()["images"][sample_index])
         image_tensor = torch.from_numpy(image.copy()).permute(2, 0, 1).float().div_(255.0)
         if self.transform is not None:
             image_tensor = self.transform(image_tensor)
+        if not self.return_labels:
+            return image_tensor
         return image_tensor, int(self.class_indices[sample_index])
 
 
