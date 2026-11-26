@@ -1,0 +1,15 @@
+{
+  "best_epoch": 10,
+  "best_val_loss": 0.00032129999874159695,
+  "full_validation_loss": 0.0003217733819813778,
+  "validation_samples_per_epoch": 10000,
+  "full_validation_samples": 72000,
+  "epochs_completed": 10,
+  "stopped_early": false,
+  "seed": 42,
+  "device": "cuda",
+  "checkpoint": "experiments\\3dshapes_conv_autoencoder_unsupervised\\checkpoints\\best_model.pt",
+  "training_log": "runs\\3dshapes_conv_autoencoder_unsupervised\\logs\\training_log.csv",
+  "reconstructions": "results\\3dshapes_conv_autoencoder_unsupervised\\reconstructions.png",
+  "smoke": false
+}
