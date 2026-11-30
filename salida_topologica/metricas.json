@@ -1,0 +1,73 @@
+{
+  "grafo": {
+    "n_perm": 19000,
+    "n": 20000,
+    "componentes": 1,
+    "sigma": 17.45811423114766
+  },
+  "pares_desconectados": 0,
+  "modos": {
+    "lineal": {
+      "ratio_directa_media": 0.9999999999999793,
+      "ratio_geodesica_media": 0.41961216455288347,
+      "ratio_geodesica_mediana": 0.42844151025134913,
+      "cv_paso_media": 1.0739208196586551e-15,
+      "dist_al_dato_sigma_media": 0.8515782000402824,
+      "dist_al_dato_sigma_p95": 1.234872895820215,
+      "error_ciclo_sigma_medio": 0.40470511413380855,
+      "fallbacks": 0,
+      "n_recorridos": 20
+    },
+    "dijkstra": {
+      "ratio_directa_media": 1.4601368678151503,
+      "ratio_geodesica_media": 0.6033321905850159,
+      "ratio_geodesica_mediana": 0.6125290597644035,
+      "cv_paso_media": 0.011702831852155694,
+      "dist_al_dato_sigma_media": 0.5088977361460633,
+      "dist_al_dato_sigma_p95": 0.6753509089081648,
+      "error_ciclo_sigma_medio": 0.23899709294962454,
+      "fallbacks": 0,
+      "n_recorridos": 20
+    },
+    "tpf": {
+      "ratio_directa_media": 1.7084208797650864,
+      "ratio_geodesica_media": 0.7114696371260971,
+      "ratio_geodesica_mediana": 0.6909778315812385,
+      "cv_paso_media": 0.11770603939916666,
+      "dist_al_dato_sigma_media": 0.631806543299176,
+      "dist_al_dato_sigma_p95": 0.8862075678207287,
+      "error_ciclo_sigma_medio": 0.28355769933143865,
+      "fallbacks": 19,
+      "n_recorridos": 20
+    },
+    "tpf_alpha0": {
+      "ratio_directa_media": 1.4597834929882594,
+      "ratio_geodesica_media": 0.608427647010168,
+      "ratio_geodesica_mediana": 0.623979135171103,
+      "cv_paso_media": 0.09537301346846745,
+      "dist_al_dato_sigma_media": 0.661432404693511,
+      "dist_al_dato_sigma_p95": 0.9617752848412319,
+      "error_ciclo_sigma_medio": 0.2880414821060085,
+      "fallbacks": 19,
+      "n_recorridos": 20
+    }
+  },
+  "args": {
+    "ruta": "exp\\3dshapes.h5",
+    "checkpoint": "exp\\ae.pt",
+    "n_recorridos": 20,
+    "pasos": 25,
+    "m_latentes": 20000,
+    "k_vecinos": 15,
+    "umbral_densidad_pct": 5.0,
+    "alpha_armonico": 1.0,
+    "beta_atractor": 1.0,
+    "gamma_repulsor": 0.5,
+    "tamano_paso": 1.0,
+    "paso_proyeccion": 0.3,
+    "suavizado": 3,
+    "salida": "salida_topologica",
+    "semilla": 0,
+    "dispositivo": "cuda"
+  }
+}

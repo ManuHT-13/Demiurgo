@@ -2,6 +2,7 @@
 data/raw/
 data/processed/*.npy
 data/processed/*.pt
+exp/3dshapes.h5
 
 # Checkpoints y experimentos pesados
 experiments/**/checkpoints/

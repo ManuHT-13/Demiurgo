@@ -1,0 +1,40 @@
+{
+  "grafo": {
+    "n_perm": 19000,
+    "n": 20000,
+    "componentes": 1,
+    "sigma": 40.60768764505052
+  },
+  "pares_desconectados": 0,
+  "modos": {
+    "dijkstra": {
+      "ratio_directa_media": 1.623043092221095,
+      "ratio_geodesica_media": 0.5042180529911138,
+      "ratio_geodesica_mediana": 0.5081923472062047,
+      "cv_paso_media": 0.014072386241738214,
+      "dist_al_dato_sigma_media": 0.5667546092473892,
+      "dist_al_dato_sigma_p95": 0.7069820494086786,
+      "error_ciclo_sigma_medio": 0.46433231215344334,
+      "fallbacks": 0,
+      "n_recorridos": 20
+    }
+  },
+  "args": {
+    "ruta": "exp\\3dshapes.h5",
+    "checkpoint": "checkpoints\\supervisado.pt",
+    "n_recorridos": 20,
+    "pasos": 25,
+    "m_latentes": 20000,
+    "k_vecinos": 15,
+    "umbral_densidad_pct": 5.0,
+    "alpha_armonico": 1.0,
+    "beta_atractor": 1.0,
+    "gamma_repulsor": 0.5,
+    "tamano_paso": 1.0,
+    "paso_proyeccion": 0.3,
+    "suavizado": 3,
+    "salida": "maniwalk_supervisado",
+    "semilla": 0,
+    "dispositivo": "cuda"
+  }
+}
