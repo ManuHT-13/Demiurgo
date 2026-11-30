@@ -29,15 +29,18 @@ def plot_training_curves(
 
     epochs = [int(row["epoch"]) for row in rows]
     train_loss = [float(row["train_loss"]) for row in rows]
-    val_loss = [float(row["val_loss"]) for row in rows]
     train_accuracy = [float(row["train_accuracy"]) for row in rows]
-    val_accuracy = [float(row["val_accuracy"]) for row in rows]
+    # Epochs without validation leave these columns empty.
+    val_rows = [row for row in rows if row["val_loss"]]
+    val_epochs = [int(row["epoch"]) for row in val_rows]
+    val_loss = [float(row["val_loss"]) for row in val_rows]
+    val_accuracy = [float(row["val_accuracy"]) for row in val_rows]
 
     figure, axes = plt.subplots(1, 2, figsize=(12, 5))
     train_label = "Train (random labels)" if training_label_mode == "random_train" else "Train"
     validation_label = "Validation (correct labels)"
     axes[0].plot(epochs, train_loss, marker="o", label=train_label)
-    axes[0].plot(epochs, val_loss, marker="o", label=validation_label)
+    axes[0].plot(val_epochs, val_loss, marker="o", label=validation_label)
     axes[0].set_xlabel("Epoch")
     axes[0].set_ylabel("Cross-entropy loss")
     axes[0].set_title("Training and validation loss")
@@ -45,7 +48,7 @@ def plot_training_curves(
     axes[0].grid(alpha=0.3)
 
     axes[1].plot(epochs, train_accuracy, marker="o", label=train_label)
-    axes[1].plot(epochs, val_accuracy, marker="o", label=validation_label)
+    axes[1].plot(val_epochs, val_accuracy, marker="o", label=validation_label)
     axes[1].set_xlabel("Epoch")
     axes[1].set_ylabel("Accuracy (%)")
     axes[1].set_ylim(0, 105)

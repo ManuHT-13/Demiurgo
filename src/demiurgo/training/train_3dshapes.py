@@ -4,11 +4,13 @@ import argparse
 import csv
 import itertools
 import json
+import math
 import subprocess
 import sys
 import time
 from pathlib import Path
 
+import h5py
 import numpy as np
 import torch
 import torch.nn as nn
@@ -60,6 +62,23 @@ def build_loader(
         pin_memory=pin_memory,
         generator=generator,
     )
+
+
+def should_validate(epoch: int, epochs: int, interval: int) -> bool:
+    """Validate on the first epoch, every ``interval`` epochs and the last one."""
+    return epoch == 1 or epoch == epochs or epoch % interval == 0
+
+
+def learning_rate_factor(
+    completed_epochs: int, epochs: int, warmup_epochs: int, schedule: str
+) -> float:
+    """Multiplier of the base learning rate: linear warmup, then the schedule."""
+    if completed_epochs < warmup_epochs:
+        return (completed_epochs + 1) / (warmup_epochs + 1)
+    if schedule == "constant":
+        return 1.0
+    progress = (completed_epochs - warmup_epochs) / (epochs - warmup_epochs)
+    return 0.5 * (1 + math.cos(math.pi * progress))
 
 
 def prepare_batch(
@@ -120,6 +139,11 @@ def train_one_epoch(
 
     if sample_count == 0:
         raise ValueError("Training loader yielded no batches")
+    if not math.isfinite(float(loss_sum.item())):
+        raise FloatingPointError(
+            "Training loss is not finite. If mixed_precision is enabled, set it "
+            "to false (GTX 16xx GPUs can produce NaN with float16)."
+        )
     return (
         float(loss_sum.item()) / sample_count,
         100.0 * int(correct.item()) / sample_count,
@@ -291,14 +315,28 @@ def main() -> None:
         )
 
     image_load_started = time.perf_counter()
+    with h5py.File(h5_path, "r") as h5_file:
+        image_count = h5_file["images"].shape[0]
+    if image_count != class_indices.size:
+        raise ValueError(
+            f"Image count {image_count} does not match labels {class_indices.size}"
+        )
+    # Load only the images this run uses. From here on, indices and label
+    # arrays refer to positions in the loaded tensor, not in the HDF5 file.
+    # The saved split, subset and random-label files keep the HDF5 indices.
+    loaded_indices = np.unique(
+        np.concatenate([train_indices, val_indices, splits["test"]])
+    )
+    train_indices = np.searchsorted(loaded_indices, train_indices)
+    val_indices = np.searchsorted(loaded_indices, val_indices)
+    test_indices = np.searchsorted(loaded_indices, splits["test"])
+    class_indices = class_indices[loaded_indices]
+    train_target_indices = train_target_indices[loaded_indices]
     images = load_images_uint8(
         h5_path,
         max_available_fraction=data_config["max_available_ram_fraction"],
+        indices=loaded_indices,
     )
-    if images.shape[0] != class_indices.size:
-        raise ValueError(
-            f"Image count {images.shape[0]} does not match labels {class_indices.size}"
-        )
     image_load_seconds = time.perf_counter() - image_load_started
 
     seed = int(training_config["seed"])
@@ -328,6 +366,10 @@ def main() -> None:
     print(f"Training labels: {label_mode}")
 
     loader_config = data_config["loader"]
+    # Evaluation has no gradients, so it can usually use much larger batches.
+    eval_batch_size = int(
+        loader_config.get("eval_batch_size", loader_config["batch_size"])
+    )
     normalization = data_config["normalization"]
     train_loader = build_loader(
         images,
@@ -343,7 +385,7 @@ def main() -> None:
         images,
         val_indices,
         class_indices,
-        loader_config["batch_size"],
+        eval_batch_size,
         loader_config["num_workers"],
         loader_config["pin_memory"] and device.type == "cuda",
         False,
@@ -358,7 +400,7 @@ def main() -> None:
             images,
             train_indices,
             train_target_indices,
-            loader_config["batch_size"],
+            eval_batch_size,
             loader_config["num_workers"],
             loader_config["pin_memory"] and device.type == "cuda",
             False,
@@ -383,7 +425,28 @@ def main() -> None:
         weight_decay=training_config["weight_decay"],
     )
     epochs = int(training_config["epochs"])
-    scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=epochs)
+    lr_schedule = training_config.get("lr_schedule", "cosine")
+    if lr_schedule not in ("cosine", "constant"):
+        raise ValueError("lr_schedule must be 'cosine' or 'constant'")
+    warmup_epochs = int(training_config.get("warmup_epochs", 0))
+    if not 0 <= warmup_epochs < epochs:
+        raise ValueError("warmup_epochs must be in [0, epochs)")
+    validation_interval = int(training_config.get("validation_interval_epochs", 1))
+    if validation_interval < 1:
+        raise ValueError("validation_interval_epochs must be at least one")
+    target_train_accuracy = training_config.get("target_train_accuracy")
+    if target_train_accuracy is not None:
+        target_train_accuracy = float(target_train_accuracy)
+        if not measure_train_accuracy_after_epoch:
+            raise ValueError(
+                "target_train_accuracy requires measure_train_accuracy_after_epoch"
+            )
+    scheduler = torch.optim.lr_scheduler.LambdaLR(
+        optimizer,
+        lambda completed: learning_rate_factor(
+            completed, epochs, warmup_epochs, lr_schedule
+        ),
+    )
     use_amp = bool(training_config["mixed_precision"] and device.type == "cuda")
     scaler = torch.amp.GradScaler(device.type, enabled=use_amp)
 
@@ -503,14 +566,22 @@ def main() -> None:
         )
         estimated_test_seconds = (
             measured_val_seconds
-            * int(np.ceil(len(splits["test"]) / loader_config["batch_size"]))
+            * int(np.ceil(len(splits["test"]) / eval_batch_size))
             / measured_val_batches
         )
-        estimated_epoch_seconds = estimated_train_seconds + estimated_val_seconds
+        validation_count = sum(
+            should_validate(epoch, epochs, validation_interval)
+            for epoch in range(1, epochs + 1)
+        )
         estimated_total_seconds = (
             image_load_seconds
-            + int(training_config["epochs"]) * estimated_epoch_seconds
+            + epochs * estimated_train_seconds
+            + validation_count * estimated_val_seconds
             + estimated_test_seconds
+        )
+        # Average per epoch, spreading the validations over all of them.
+        estimated_epoch_seconds = (
+            estimated_train_seconds + validation_count * estimated_val_seconds / epochs
         )
         benchmark_summary = {
             "training_label_mode": label_mode,
@@ -612,13 +683,21 @@ def main() -> None:
             "The benchmark estimates the requested run will exceed the configured "
             "runtime budget; full training was not started."
         )
-    expected_epoch_seconds = runtime_estimate["estimated_epoch_seconds"]
+    expected_train_seconds = runtime_estimate["estimated_train_seconds_per_epoch"]
+    expected_val_seconds = runtime_estimate["estimated_validation_seconds_per_epoch"]
     estimated_test_seconds = runtime_estimate["estimated_test_seconds"]
+    reached_target_epoch = None
     for epoch in range(1, epochs + 1):
         elapsed_before_epoch = time.perf_counter() - training_started
         remaining_epochs = epochs - epoch + 1
+        remaining_validations = sum(
+            should_validate(number, epochs, validation_interval)
+            for number in range(epoch, epochs + 1)
+        )
         estimated_remaining_seconds = (
-            remaining_epochs * expected_epoch_seconds + estimated_test_seconds
+            remaining_epochs * expected_train_seconds
+            + remaining_validations * expected_val_seconds
+            + estimated_test_seconds
         )
         if elapsed_before_epoch + estimated_remaining_seconds > max_runtime_seconds:
             print(
@@ -680,29 +759,42 @@ def main() -> None:
         }
         last_training_metrics = epoch_training_metrics
 
-        val_started = time.perf_counter()
-        validation = evaluate_model(
-            model,
-            val_loader,
-            criterion,
-            device,
-            mean,
-            std,
-            class_names,
-            label=f"Epoch {epoch}/{epochs} validation",
-            progress_interval=progress_interval,
+        target_reached = (
+            target_train_accuracy is not None
+            and reported_train_accuracy >= target_train_accuracy
         )
-        synchronize_device(device)
-        val_elapsed = time.perf_counter() - val_started
+        validation = None
+        val_elapsed = 0.0
+        # The stopping epoch is always validated.
+        if target_reached or should_validate(epoch, epochs, validation_interval):
+            val_started = time.perf_counter()
+            validation = evaluate_model(
+                model,
+                val_loader,
+                criterion,
+                device,
+                mean,
+                std,
+                class_names,
+                label=f"Epoch {epoch}/{epochs} validation",
+                progress_interval=progress_interval,
+            )
+            synchronize_device(device)
+            val_elapsed = time.perf_counter() - val_started
         epoch_elapsed = train_elapsed + train_eval_elapsed + val_elapsed
         last_epoch = epoch
         scheduler.step()
         learning_rate = optimizer.param_groups[0]["lr"]
+        val_summary = (
+            f"val_accuracy={validation['accuracy']:.2f}%, "
+            if validation is not None
+            else ""
+        )
         print(
             f"Epoch {epoch}/{epochs}: train_loss={train_loss:.4f}, "
             f"train_accuracy={reported_train_accuracy:.2f}%, "
             f"train_step_accuracy={train_accuracy:.2f}%, "
-            f"val_accuracy={validation['accuracy']:.2f}%, "
+            f"{val_summary}"
             f"train_time={train_elapsed:.1f}s, "
             f"train_eval_time={train_eval_elapsed:.1f}s, "
             f"val_time={val_elapsed:.1f}s"
@@ -712,8 +804,8 @@ def main() -> None:
                 [
                     epoch,
                     train_loss,
-                    validation["loss"],
-                    validation["accuracy"],
+                    validation["loss"] if validation is not None else "",
+                    validation["accuracy"] if validation is not None else "",
                     reported_train_accuracy,
                     train_accuracy,
                     train_evaluation["loss"] if train_evaluation is not None else "",
@@ -725,11 +817,13 @@ def main() -> None:
                 ]
                 + [
                     validation["per_class_accuracy"][name]["accuracy"]
+                    if validation is not None
+                    else ""
                     for name in class_names
                 ]
             )
 
-        if validation["accuracy"] > best_val_accuracy:
+        if validation is not None and validation["accuracy"] > best_val_accuracy:
             best_val_accuracy = validation["accuracy"]
             best_epoch = epoch
             torch.save(
@@ -763,6 +857,14 @@ def main() -> None:
                 },
                 checkpoint_dir / "best_model.pt",
             )
+
+        if target_reached:
+            reached_target_epoch = epoch
+            print(
+                f"Reached train_accuracy={reported_train_accuracy:.4f}% "
+                f"at epoch {epoch}; stopping."
+            )
+            break
 
     torch.save(
         {
@@ -814,6 +916,9 @@ def main() -> None:
         "seed": seed,
         "split_path": str(split_config["path"]),
         "best_epoch": best_epoch,
+        "last_epoch": last_epoch,
+        "target_train_accuracy": target_train_accuracy,
+        "reached_target_epoch": reached_target_epoch,
         "best_training_metrics": best_checkpoint.get("training_metrics"),
         "last_training_metrics": last_training_metrics,
         "validation": final_validation,
@@ -823,9 +928,9 @@ def main() -> None:
 
     test_loader = build_loader(
         images,
-        splits["test"],
+        test_indices,
         class_indices,
-        loader_config["batch_size"],
+        eval_batch_size,
         loader_config["num_workers"],
         loader_config["pin_memory"] and device.type == "cuda",
         False,

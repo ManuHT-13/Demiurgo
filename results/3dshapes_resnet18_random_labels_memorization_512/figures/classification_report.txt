@@ -1,0 +1,18 @@
+3D Shapes supervised with random training labels ResNet-18 classification report
+Factor: shape
+Training label mode: random_train
+Seed: 42
+Best epoch: 1
+
+Validation accuracy: 25.11% (18076/72000)
+Validation loss: 1.44085319
+
+Test accuracy: 25.05% (18035/72000)
+Test loss: 1.44217437
+
+Per-class metrics
+class,validation_accuracy,validation_correct,validation_support,test_accuracy,test_correct,test_support
+shape=0,0.00%,0,18000,0.00%,0,18000
+shape=1,6.89%,1240,18000,6.91%,1243,18000
+shape=2,0.01%,2,18000,0.04%,8,18000
+shape=3,93.52%,16834,18000,93.24%,16784,18000

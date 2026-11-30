@@ -101,9 +101,17 @@ def available_ram_bytes() -> int:
 
 
 def load_images_uint8(
-    h5_path: str | Path, max_available_fraction: float = 0.6
+    h5_path: str | Path,
+    max_available_fraction: float = 0.6,
+    indices: np.ndarray | None = None,
+    block_size: int = 4096,
 ) -> torch.Tensor:
-    """Read all HDF5 images sequentially into a CPU uint8 tensor."""
+    """Read HDF5 images into a CPU uint8 tensor.
+
+    With ``indices`` (strictly increasing), only those images are kept: position
+    i of the result is image ``indices[i]``. The file is then read in blocks, so
+    the whole dataset is never held in memory.
+    """
     if not 0 < max_available_fraction <= 1:
         raise ValueError("max_available_fraction must be in (0, 1]")
 
@@ -113,7 +121,16 @@ def load_images_uint8(
         image_dataset = h5_file["images"]
         if image_dataset.dtype != np.dtype("uint8"):
             raise ValueError(f"Expected uint8 images, got {image_dataset.dtype}")
-        required_bytes = int(np.prod(image_dataset.shape, dtype=np.int64))
+        total_count = image_dataset.shape[0]
+        if indices is not None:
+            indices = np.asarray(indices, dtype=np.int64)
+            if indices.ndim != 1 or indices.size == 0 or np.any(np.diff(indices) <= 0):
+                raise ValueError("indices must be a strictly increasing 1D array")
+            if indices[0] < 0 or indices[-1] >= total_count:
+                raise ValueError("indices contain out-of-range values")
+        kept_count = total_count if indices is None else indices.size
+        image_shape = image_dataset.shape[1:]
+        required_bytes = int(kept_count * np.prod(image_shape, dtype=np.int64))
         available_bytes = available_ram_bytes()
         if required_bytes > available_bytes * max_available_fraction:
             raise MemoryError(
@@ -121,7 +138,15 @@ def load_images_uint8(
                 f"{available_bytes / 1024**3:.2f} GiB RAM is available; "
                 f"the configured limit is {max_available_fraction:.0%} of available RAM"
             )
-        image_array = image_dataset[:]
+        if kept_count == total_count:
+            image_array = image_dataset[:]
+        else:
+            image_array = np.empty((kept_count, *image_shape), dtype=np.uint8)
+            for start in range(0, total_count, block_size):
+                first, last = np.searchsorted(indices, (start, start + block_size))
+                if last > first:
+                    block = image_dataset[start : start + block_size]
+                    image_array[first:last] = block[indices[first:last] - start]
 
     return torch.from_numpy(image_array)
 

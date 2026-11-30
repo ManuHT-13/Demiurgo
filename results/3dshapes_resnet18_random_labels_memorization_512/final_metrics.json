@@ -1,0 +1,164 @@
+{
+  "factor": "shape",
+  "training_label_mode": "random_train",
+  "random_label_seed": 420,
+  "random_train_labels_path": "data\\processed\\3dshapes_shape_random_train_labels_seed420.npz",
+  "train_sample_count": 512,
+  "full_train_sample_count": 336000,
+  "train_subset_path": "data\\processed\\3dshapes_shape_train_subset_seed43_n512.npz",
+  "train_subset_seed": 43,
+  "class_values": [
+    0.0,
+    1.0,
+    2.0,
+    3.0
+  ],
+  "class_names": [
+    "shape=0",
+    "shape=1",
+    "shape=2",
+    "shape=3"
+  ],
+  "seed": 42,
+  "split_path": "data/processed/3dshapes_shape_split_seed42.npz",
+  "best_epoch": 1,
+  "last_epoch": 49,
+  "target_train_accuracy": 100.0,
+  "reached_target_epoch": 49,
+  "best_training_metrics": {
+    "loss": 1.454836368560791,
+    "step_accuracy": 24.4140625,
+    "post_epoch_evaluation": {
+      "loss": 1.4053068161010742,
+      "accuracy": 25.0,
+      "correct": 128,
+      "support": 512
+    }
+  },
+  "last_training_metrics": {
+    "loss": 0.006217263173311949,
+    "step_accuracy": 99.609375,
+    "post_epoch_evaluation": {
+      "loss": 0.0026050773449242115,
+      "accuracy": 100.0,
+      "correct": 512,
+      "support": 512
+    }
+  },
+  "validation": {
+    "loss": 1.4408531901041666,
+    "accuracy": 25.105555555555554,
+    "correct": 18076,
+    "support": 72000,
+    "per_class_accuracy": {
+      "shape=0": {
+        "accuracy": 0.0,
+        "correct": 0,
+        "support": 18000
+      },
+      "shape=1": {
+        "accuracy": 6.888888888888889,
+        "correct": 1240,
+        "support": 18000
+      },
+      "shape=2": {
+        "accuracy": 0.011111111111111112,
+        "correct": 2,
+        "support": 18000
+      },
+      "shape=3": {
+        "accuracy": 93.52222222222223,
+        "correct": 16834,
+        "support": 18000
+      }
+    }
+  },
+  "test": {
+    "loss": 1.4421743706597223,
+    "accuracy": 25.04861111111111,
+    "correct": 18035,
+    "support": 72000,
+    "per_class_accuracy": {
+      "shape=0": {
+        "accuracy": 0.0,
+        "correct": 0,
+        "support": 18000
+      },
+      "shape=1": {
+        "accuracy": 6.905555555555556,
+        "correct": 1243,
+        "support": 18000
+      },
+      "shape=2": {
+        "accuracy": 0.044444444444444446,
+        "correct": 8,
+        "support": 18000
+      },
+      "shape=3": {
+        "accuracy": 93.24444444444444,
+        "correct": 16784,
+        "support": 18000
+      }
+    }
+  },
+  "runtime_estimate": {
+    "training_label_mode": "random_train",
+    "random_label_seed": 420,
+    "random_train_labels_path": "data\\processed\\3dshapes_shape_random_train_labels_seed420.npz",
+    "device": "cuda",
+    "batch_size": 32,
+    "num_workers": 0,
+    "train_samples": 512,
+    "full_train_samples": 336000,
+    "train_subset_path": "data\\processed\\3dshapes_shape_train_subset_seed43_n512.npz",
+    "train_subset_seed": 43,
+    "validation_samples": 72000,
+    "test_samples": 72000,
+    "benchmark_train_batches": 16,
+    "benchmark_validation_batches": 20,
+    "train_loss": 1.454836368560791,
+    "train_accuracy": 24.4140625,
+    "benchmark_validation": {
+      "loss": 1.4419729232788085,
+      "accuracy": 25.341796875,
+      "correct": 2595,
+      "support": 10240,
+      "per_class_accuracy": {
+        "shape=0": {
+          "accuracy": 0.0,
+          "correct": 0,
+          "support": 2598
+        },
+        "shape=1": {
+          "accuracy": 6.9140625,
+          "correct": 177,
+          "support": 2560
+        },
+        "shape=2": {
+          "accuracy": 0.08006405124099279,
+          "correct": 2,
+          "support": 2498
+        },
+        "shape=3": {
+          "accuracy": 93.49845201238391,
+          "correct": 2416,
+          "support": 2584
+        }
+      }
+    },
+    "image_load_seconds": 96.68757600011304,
+    "measured_train_seconds": 0.6769813997671008,
+    "measured_train_eval_seconds": 0.09117239993065596,
+    "measured_validation_seconds": 1.3578578000888228,
+    "estimated_train_step_seconds_per_epoch": 0.6769813997671008,
+    "estimated_train_eval_seconds_per_epoch": 0.09117239993065596,
+    "estimated_train_seconds_per_epoch": 0.7681537996977568,
+    "estimated_validation_seconds_per_epoch": 9.5728974906262,
+    "estimated_epoch_seconds": 0.8734556720946449,
+    "estimated_test_seconds": 9.5728974906262,
+    "estimated_total_seconds_including_load_and_test": 979.7161455853843,
+    "configured_epochs": 1000,
+    "max_runtime_seconds": 3600.0,
+    "fits_runtime_budget": true
+  }
+}

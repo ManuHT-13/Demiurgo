@@ -1,0 +1,59 @@
+experiment_name: "3dshapes_resnet18_simclr"
+
+data:
+  h5_path: "data/raw/3dshapes.h5"
+  max_available_ram_fraction: 0.6
+  # Mismo split sin etiquetas que el autoencoder.
+  split:
+    path: "data/processed/3dshapes_unsupervised_split_seed42.npz"
+    train: 0.70
+    val: 0.15
+    test: 0.15
+  loader:
+    batch_size: 256
+    num_workers: 0
+    pin_memory: true
+  normalization:
+    mean: [0.5, 0.5, 0.5]
+    std: [0.5, 0.5, 0.5]
+
+model:
+  # Mismo stem que el ResNet-18 supervisado.
+  small_input: false
+  projection_hidden_dim: 512
+  projection_dim: 128
+
+# Deciden qué factores tiende a ignorar la representación. El jitter de tono y
+# la escala de grises afectan a floor_hue, wall_hue y object_hue; el recorte, a
+# scale; el volteo, a la orientación. Un valor 0 desactiva el aumento.
+augmentation:
+  crop_scale: [0.5, 1.0]
+  crop_ratio: [0.75, 1.3333]
+  horizontal_flip_probability: 0.5
+  color_jitter_probability: 0.8
+  brightness: 0.4
+  contrast: 0.4
+  saturation: 0.4
+  hue: 0.1
+  grayscale_probability: 0.2
+
+training:
+  epochs: 20
+  temperature: 0.5
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  warmup_epochs: 2
+  mixed_precision: true
+  seed: 42
+  device: "auto"
+  smoke_max_batches: 2
+  progress_interval_batches: 100
+  train_sample_size: null
+  validation_sample_size: 10000
+  validation_subset_seed: 43
+  early_stopping_patience: 5
+
+output:
+  checkpoints_dir: "experiments/3dshapes_resnet18_simclr/checkpoints"
+  logs_dir: "runs/3dshapes_resnet18_simclr/logs"
+  results_dir: "results/3dshapes_resnet18_simclr"
