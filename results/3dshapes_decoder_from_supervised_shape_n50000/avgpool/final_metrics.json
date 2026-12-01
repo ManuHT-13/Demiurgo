@@ -1,0 +1,14 @@
+{
+  "best_epoch": 10,
+  "best_val_loss": 0.06193770145177841,
+  "full_validation_loss": 0.062435207357009255,
+  "epochs_completed": 10,
+  "encoder_checkpoint": "experiments\\3dshapes_resnet18_supervised_shape_n50000\\checkpoints\\best_model.pt",
+  "encoder_layer": "avgpool",
+  "encoder_regime": "supervised (correct labels)",
+  "latent_dim": 512,
+  "checkpoint": "experiments\\3dshapes_decoder_from_supervised_shape_n50000\\checkpoints\\avgpool\\best_model.pt",
+  "training_log": "runs\\3dshapes_decoder_from_supervised_shape_n50000\\logs\\avgpool\\training_log.csv",
+  "reconstructions": "results\\3dshapes_decoder_from_supervised_shape_n50000\\avgpool\\reconstructions.png",
+  "smoke": false
+}

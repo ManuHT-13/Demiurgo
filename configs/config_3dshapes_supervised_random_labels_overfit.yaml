@@ -9,6 +9,7 @@ data:
   max_available_ram_fraction: 0.6
   split:
     path: "data/processed/3dshapes_shape_split_seed42.npz"
+    seed: 42
     train: 0.70
     val: 0.15
     test: 0.15

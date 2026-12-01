@@ -1,0 +1,42 @@
+experiment_name: "3dshapes_resnet18_supervised_floor_hue_n50000"
+
+data:
+  h5_path: "data/raw/3dshapes.h5"
+  factor: "floor_hue"
+  max_available_ram_fraction: 0.6
+  split:
+    factor: "shape"
+    path: "data/processed/3dshapes_shape_split_seed42.npz"
+    seed: 42
+    train: 0.70
+    val: 0.15
+    test: 0.15
+  loader:
+    batch_size: 128
+    num_workers: 0
+    pin_memory: true
+  normalization:
+    mean: [0.5, 0.5, 0.5]
+    std: [0.5, 0.5, 0.5]
+model:
+  pretrained: false
+
+training:
+  train_sample_size: 50000
+  train_subset_path: "data/processed/3dshapes_shape_train_subset_seed43_n50000.npz"
+  subset_seed: 43
+  epochs: 3
+  max_runtime_minutes: 60
+  benchmark_train_batches: 50
+  benchmark_val_batches: 20
+  progress_interval_batches: 20
+  learning_rate: 0.1
+  momentum: 0.9
+  weight_decay: 0.0005
+  mixed_precision: true
+  seed: 42
+
+output:
+  checkpoints_dir: "experiments/3dshapes_resnet18_supervised_floor_hue_n50000/checkpoints"
+  logs_dir: "runs/3dshapes_resnet18_supervised_floor_hue_n50000/logs"
+  results_dir: "results/3dshapes_resnet18_supervised_floor_hue_n50000"

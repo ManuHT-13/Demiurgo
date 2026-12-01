@@ -1,0 +1,95 @@
+{
+  "factor": "shape",
+  "training_label_mode": "correct",
+  "random_label_seed": null,
+  "random_train_labels_path": null,
+  "train_sample_count": 50000,
+  "full_train_sample_count": 336000,
+  "train_subset_path": "data\\processed\\3dshapes_shape_train_subset_seed43_n50000.npz",
+  "train_subset_seed": 43,
+  "class_values": [
+    0.0,
+    1.0,
+    2.0,
+    3.0
+  ],
+  "class_names": [
+    "shape=0",
+    "shape=1",
+    "shape=2",
+    "shape=3"
+  ],
+  "seed": 42,
+  "split_path": "data/processed/3dshapes_shape_split_seed42.npz",
+  "best_epoch": 2,
+  "last_epoch": 3,
+  "target_train_accuracy": null,
+  "reached_target_epoch": null,
+  "best_training_metrics": {
+    "loss": 0.00274230224609375,
+    "step_accuracy": 99.93,
+    "post_epoch_evaluation": null
+  },
+  "last_training_metrics": {
+    "loss": 0.0004638906097412109,
+    "step_accuracy": 99.992,
+    "post_epoch_evaluation": null
+  },
+  "validation": {
+    "loss": 0.00027671003341674805,
+    "accuracy": 100.0,
+    "correct": 72000,
+    "support": 72000,
+    "per_class_accuracy": {
+      "shape=0": {
+        "accuracy": 100.0,
+        "correct": 18000,
+        "support": 18000
+      },
+      "shape=1": {
+        "accuracy": 100.0,
+        "correct": 18000,
+        "support": 18000
+      },
+      "shape=2": {
+        "accuracy": 100.0,
+        "correct": 18000,
+        "support": 18000
+      },
+      "shape=3": {
+        "accuracy": 100.0,
+        "correct": 18000,
+        "support": 18000
+      }
+    }
+  },
+  "test": {
+    "loss": 0.00027959142790900336,
+    "accuracy": 99.99861111111112,
+    "correct": 71999,
+    "support": 72000,
+    "per_class_accuracy": {
+      "shape=0": {
+        "accuracy": 99.99444444444444,
+        "correct": 17999,
+        "support": 18000
+      },
+      "shape=1": {
+        "accuracy": 100.0,
+        "correct": 18000,
+        "support": 18000
+      },
+      "shape=2": {
+        "accuracy": 100.0,
+        "correct": 18000,
+        "support": 18000
+      },
+      "shape=3": {
+        "accuracy": 100.0,
+        "correct": 18000,
+        "support": 18000
+      }
+    }
+  },
+  "runtime_estimate": null
+}

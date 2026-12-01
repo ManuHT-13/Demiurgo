@@ -4,8 +4,7 @@ The encoder weights come from ``train_3dshapes.py`` (correct or random labels)
 or from ``train_simclr.py``. The config selects where the backbone is cut.
 
 Example:
-    python -m demiurgo.training.train_decoder \
-        --config configs/config_3dshapes_decoder.yaml
+    python src/demiurgo/training/train_decoder.py --config configs/config_3dshapes_decoder.yaml
 """
 
 import argparse
@@ -19,7 +18,7 @@ import torch
 import torch.nn as nn
 from torch.utils.data import DataLoader
 
-from demiurgo.data.shapes3d import load_images_uint8
+from demiurgo.data.shapes3d import load_images_uint8, load_or_create_train_subset
 from demiurgo.models.conv_decoder import ConvDecoder64
 from demiurgo.models.resnet_encoder import (
     TruncatedResNetEncoder,
@@ -116,6 +115,13 @@ def run_training(config: dict, smoke: bool = False) -> dict:
     with np.load(checkpoint["split_path"], allow_pickle=False) as split:
         train_indices = split["train"]
         full_val_indices = split["val"]
+    if training_config.get("train_sample_size") is not None:
+        train_indices = load_or_create_train_subset(
+            training_config["train_subset_path"],
+            train_indices,
+            sample_count=int(training_config["train_sample_size"]),
+            seed=int(training_config["subset_seed"]),
+        )
     val_indices = select_split_indices(
         full_val_indices,
         training_config.get("validation_sample_size"),
@@ -123,12 +129,20 @@ def run_training(config: dict, smoke: bool = False) -> dict:
         "validation",
     )
 
+    # Only the images used here are loaded, so from this point the indices are
+    # positions in the loaded tensor, not in the HDF5 file.
+    loaded_indices = np.union1d(train_indices, full_val_indices)
+    train_indices = np.searchsorted(loaded_indices, train_indices)
+    val_indices = np.searchsorted(loaded_indices, val_indices)
+    full_val_indices = np.searchsorted(loaded_indices, full_val_indices)
+
     print(f"Loading images from {h5_path}", flush=True)
     images = load_images_uint8(
         h5_path,
         max_available_fraction=float(
             data_config.get("max_available_ram_fraction", 0.6)
         ),
+        indices=loaded_indices,
     )
     batch_size = int(loader_config["batch_size"])
     num_workers = int(loader_config.get("num_workers", 0))

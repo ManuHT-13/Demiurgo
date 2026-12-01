@@ -1,0 +1,15 @@
+{
+  "best_epoch": 100,
+  "best_val_loss": 4.288915389623398,
+  "best_val_contrastive_accuracy": 80.83433493589743,
+  "epochs_completed": 100,
+  "batch_size": 256,
+  "temperature": 0.5,
+  "train_samples": 50000,
+  "validation_samples": 9984,
+  "seed": 42,
+  "device": "cuda",
+  "checkpoint": "experiments\\3dshapes_resnet18_simclr_n50000\\checkpoints\\best_model.pt",
+  "training_log": "runs\\3dshapes_resnet18_simclr_n50000\\logs\\training_log.csv",
+  "smoke": false
+}

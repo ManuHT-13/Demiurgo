@@ -1,8 +1,7 @@
 """Train SimCLR with a ResNet-18 on unlabeled 3D Shapes images.
 
 Example:
-    python -m demiurgo.training.train_simclr \
-        --config configs/config_3dshapes_simclr.yaml
+    python src/demiurgo/training/train_simclr.py --config configs/config_3dshapes_simclr.yaml
 """
 
 import argparse
@@ -13,6 +12,7 @@ import math
 import time
 from pathlib import Path
 
+import numpy as np
 import torch
 from torch.utils.data import DataLoader
 
@@ -25,6 +25,7 @@ from demiurgo.training.train_3dshapes_autoencoder import (
     load_config,
     load_or_create_unsupervised_split,
     select_split_indices,
+    select_train_indices,
 )
 from demiurgo.utils.seed import set_seed
 
@@ -130,17 +131,12 @@ def run_training(config: dict, smoke: bool = False) -> dict:
     splits = load_or_create_unsupervised_split(
         split_config["path"],
         sample_count,
-        seed,
+        int(split_config.get("seed", seed)),
         float(split_config["train"]),
         float(split_config["val"]),
         float(split_config["test"]),
     )
-    train_indices = select_split_indices(
-        splits["train"],
-        training_config.get("train_sample_size"),
-        int(training_config.get("train_subset_seed", seed)),
-        "train",
-    )
+    train_indices = select_train_indices(splits["train"], training_config, seed)
     val_indices = select_split_indices(
         splits["val"],
         training_config.get("validation_sample_size"),
@@ -153,12 +149,19 @@ def run_training(config: dict, smoke: bool = False) -> dict:
             "batch_size must be at least 2 and no larger than either split"
         )
 
+    # Only the images used here are loaded, so from this point the indices are
+    # positions in the loaded tensor, not in the HDF5 file.
+    loaded_indices = np.union1d(train_indices, val_indices)
+    train_indices = np.searchsorted(loaded_indices, train_indices)
+    val_indices = np.searchsorted(loaded_indices, val_indices)
+
     print(f"Loading unlabeled images from {h5_path}", flush=True)
     images = load_images_uint8(
         h5_path,
         max_available_fraction=float(
             data_config.get("max_available_ram_fraction", 0.6)
         ),
+        indices=loaded_indices,
     )
     loader_options = {
         "batch_size": batch_size,

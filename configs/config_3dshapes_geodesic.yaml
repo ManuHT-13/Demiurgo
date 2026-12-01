@@ -1,0 +1,32 @@
+# Modelos, datos y caché: los de esta configuración del paseo.
+walk_config: "configs/config_3dshapes_manifold_walk.yaml"
+# Resultados en <output_root>/<modelo>/geodesics/<name>/. Cambia el nombre al
+# cambiar los parámetros para no mezclar resultados.
+name: "geodesic_v1"
+
+# Parejas de imágenes reales que solo difieren en un factor, por factor.
+pairs_per_factor: 8
+# Pasos del factor entre los dos extremos. shape solo admite 1 (son 4 formas
+# sin orden). 0 omite el factor.
+factor_steps:
+  floor_hue: 5
+  wall_hue: 5
+  object_hue: 5
+  scale: 4
+  shape: 1
+  orientation: 7
+# Parejas de imágenes de validación al azar (sin camino real conocido).
+random_pairs: 8
+
+path_points: 16
+# 0: solo la métrica del decoder. Valores mayores evitan las zonas sin datos.
+density_weights: [0.0, 0.1, 1.0]
+optimization:
+  steps: 300
+  # En unidades de la distancia típica entre embeddings reales vecinos.
+  learning_rate: 0.05
+  # Vecinos reales con los que se mide si un punto está en zona de datos.
+  neighbors: 10
+
+# Fotogramas por fila en las tiras de imágenes.
+frames: 8

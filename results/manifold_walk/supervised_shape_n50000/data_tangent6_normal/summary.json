@@ -1,0 +1,45 @@
+{
+  "regime": "supervised (correct labels)",
+  "latent_dim": 512,
+  "twonn": 5.513430862608337,
+  "walk_dimension": {
+    "0.9": 45,
+    "0.95": 75,
+    "0.99": 177
+  },
+  "pca_dimension": {
+    "0.9": 3,
+    "0.95": 3,
+    "0.99": 8
+  },
+  "mean_local_dimension": {
+    "dim_rel_0.01": 6.0,
+    "saturated_rel_0.01": 1.0,
+    "dim_rel_0.05": 5.86,
+    "saturated_rel_0.05": 0.88,
+    "dim_rel_0.1": 5.24,
+    "saturated_rel_0.1": 0.385,
+    "dim_energy": 6.0,
+    "saturated_energy": 1.0
+  },
+  "median_per_step": {
+    "step_norm": 0.15177813172340393,
+    "mse": 0.005854364018887281,
+    "lpips": 0.046818073838949203,
+    "ppl_mse": 0.2018321454524994,
+    "ppl_lpips": 1.542020320892334,
+    "jacobian_norm": 379.32305908203125,
+    "captured_energy": 0.06183543801307678,
+    "sigma_change": 0.19357725977897644,
+    "direction_cosine": 0.999981164932251,
+    "projection_shift": 0.13376115262508392,
+    "step_ratio": 1.312795639038086,
+    "progress_ratio": 0.7245545983314514,
+    "distance_from_start": 0.7009046077728271,
+    "nearest_real_distance": 1.795116662979126,
+    "cycle_error": 1.9633033275604248,
+    "negative_fraction": 0.0078125,
+    "residual": 5.371042561819195e-07
+  },
+  "max_svd_residual": 1.8201329794464982e-06
+}

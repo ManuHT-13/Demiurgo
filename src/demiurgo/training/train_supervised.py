@@ -4,9 +4,8 @@ CNN (ResNet-18) trained in a supervised manner using the CORRECT CIFAR-10 labels
 
 HOW TO RUN
 From the project root:
-    python -m src.training.train_supervised --config configs/config_supervised.yaml
+    python src/demiurgo/training/train_supervised.py --config configs/config_supervised.yaml
 
-Use -m so that Python treats src as a package
 """
 
 import argparse
@@ -21,13 +20,13 @@ import yaml
 from torch.utils.data import DataLoader, random_split
 from torchvision import transforms
 
-from src.data.dataset import CIFAR10SupervisedDataset
-from src.models.resnet import get_resnet18
-from src.utils.evaluation import evaluate_model
-from src.utils.metrics import AverageMeter, accuracy
-from src.utils.seed import set_seed
-from src.utils.stats import compute_or_load_mean_std
-from src.utils.visualization import plot_confusion_matrix, plot_training_curves
+from demiurgo.data.dataset import CIFAR10SupervisedDataset
+from demiurgo.models.resnet import get_resnet18
+from demiurgo.utils.evaluation import evaluate_model
+from demiurgo.utils.metrics import AverageMeter, accuracy
+from demiurgo.utils.seed import set_seed
+from demiurgo.utils.stats import compute_or_load_mean_std
+from demiurgo.utils.visualization import plot_confusion_matrix, plot_training_curves
 
 DEFAULT_CIFAR10_CLASS_NAMES = [
     "airplane", "automobile", "bird", "cat", "deer",

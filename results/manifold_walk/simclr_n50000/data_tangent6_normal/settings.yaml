@@ -1,0 +1,41 @@
+model: simclr_n50000
+decoder_checkpoint: experiments/3dshapes_decoder_from_simclr_n50000/checkpoints/avgpool/best_model.pt
+output_root: results/manifold_walk
+walk_name: data_tangent6_normal
+cache_dir: results/manifold_walk/cache
+device: auto
+seed: 0
+data:
+  h5_path: data/raw/3dshapes.h5
+  max_available_ram_fraction: 0.6
+  n_points: 200
+  reference_size: 20000
+batch_size: 16
+perceptual: true
+walk:
+  n_steps: 40
+  step_mode: latent
+  step_size: 0.5
+  recompute_every: 5
+  direction: v1
+  projection: normal
+  normal_strength: 1.0
+  project_every: 1
+  knn: 10
+  knn_blend: 0.5
+  k: 32
+  tangent: data
+  tangent_neighbors: 100
+  tangent_dim: 6
+  oversample: 10
+  n_iter: 4
+  n_probes: 32
+dimension:
+  rel_thresholds:
+  - 0.01
+  - 0.05
+  - 0.1
+  energy: 0.95
+strips:
+  count: 20
+  frames: 11

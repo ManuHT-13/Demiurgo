@@ -161,6 +161,25 @@ def encode_factor_values(values: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     return class_values, np.searchsorted(class_values, values).astype(np.int64)
 
 
+def factor_codes(h5_path: str | Path) -> tuple[np.ndarray, np.ndarray]:
+    """Class index of every factor for every image (N, 6), and the number of
+    values of each factor.
+
+    The images are stored in grid order, so the index of an image is its codes
+    in mixed radix; this is checked.
+    """
+    with h5py.File(h5_path, "r") as h5_file:
+        labels = h5_file["labels"][:]
+    codes = np.stack(
+        [np.unique(labels[:, i], return_inverse=True)[1] for i in range(len(FACTOR_COLUMNS))],
+        axis=1,
+    )
+    sizes = codes.max(axis=0) + 1
+    if not np.array_equal(np.ravel_multi_index(codes.T, sizes), np.arange(len(codes))):
+        raise ValueError("The HDF5 images are not stored in factor grid order")
+    return codes, sizes
+
+
 def load_or_create_random_train_labels(
     labels_path: str | Path,
     correct_class_indices: np.ndarray,
@@ -486,7 +505,8 @@ class InMemoryShapes3DDataset(Dataset):
     def __len__(self) -> int:
         return int(self.indices.size)
 
-    def __getitem__(self, item: int) -> tuple[torch.Tensor, int]:
+    def __getitem__(self, item: int) -> tuple[torch.Tensor, torch.Tensor]:
         sample_index = int(self.indices[item])
         image = self.images[sample_index].permute(2, 0, 1)
-        return image, int(self.class_indices[sample_index])
+        # A scalar, or one class per factor when class_indices is (N, factors).
+        return image, torch.tensor(self.class_indices[sample_index])

@@ -3,6 +3,20 @@ data/raw/
 data/processed/*.npy
 data/processed/*.pt
 
+# Videos
+docs/*.mp4
+
+# Manifold walk: se ignora lo pesado y regenerable a cualquier profundidad, así
+# que vale para cualquier modelo o variante nuevos. Se conservan las figuras,
+# summary.json, settings.yaml y las tablas pequeñas.
+results/manifold_walk/cache/
+results/manifold_walk/logs/
+results/manifold_walk/**/*.npz
+results/manifold_walk/**/steps.csv
+results/manifold_walk/**/validation_steps.csv
+results/manifold_walk/**/strips/
+results/manifold_walk/**/validation_strips/
+
 # Checkpoints y experimentos pesados
 experiments/**/checkpoints/
 experiments/**/*.pth

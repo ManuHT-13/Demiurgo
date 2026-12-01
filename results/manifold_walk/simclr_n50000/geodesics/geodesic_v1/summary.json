@@ -1,0 +1,92 @@
+{
+  "model": "simclr_n50000",
+  "scale": 0.28048941493034363,
+  "median_by_path": {
+    "image_length": {
+      "geodesica_0": 22.22171974182129,
+      "geodesica_0.1": 23.783103942871094,
+      "geodesica_1": 25.217100143432617,
+      "recta": 24.241666793823242
+    },
+    "latent_length": {
+      "geodesica_0": 14.755048751831055,
+      "geodesica_0.1": 13.375721454620361,
+      "geodesica_1": 13.375621795654297,
+      "recta": 13.204983711242676
+    },
+    "jump_ratio": {
+      "geodesica_0": 1.034747838973999,
+      "geodesica_0.1": 1.3339327573776245,
+      "geodesica_1": 1.701595425605774,
+      "recta": 2.3202489614486694
+    },
+    "data_distance_mean": {
+      "geodesica_0": 11.149754524230957,
+      "geodesica_0.1": 12.634477615356445,
+      "geodesica_1": 12.574198246002197,
+      "recta": 10.581684112548828
+    },
+    "data_distance_max": {
+      "geodesica_0": 21.220022201538086,
+      "geodesica_0.1": 20.564661026000977,
+      "geodesica_1": 20.5164852142334,
+      "recta": 21.137948036193848
+    },
+    "cycle_error_mean": {
+      "geodesica_0": 3.3775893449783325,
+      "geodesica_0.1": 3.832014560699463,
+      "geodesica_1": 3.878025531768799,
+      "recta": 3.4046082496643066
+    },
+    "real_path_distance": {
+      "geodesica_0": 11.117110252380371,
+      "geodesica_0.1": 12.427240371704102,
+      "geodesica_1": 12.40912389755249,
+      "recta": 10.460104942321777
+    }
+  },
+  "median_by_path_factor_pairs": {
+    "image_length": {
+      "geodesica_0": 17.613584518432617,
+      "geodesica_0.1": 19.002092361450195,
+      "geodesica_1": 19.59378433227539,
+      "recta": 19.78098773956299
+    },
+    "latent_length": {
+      "geodesica_0": 14.302204132080078,
+      "geodesica_0.1": 13.042793273925781,
+      "geodesica_1": 13.04194688796997,
+      "recta": 12.954206466674805
+    },
+    "jump_ratio": {
+      "geodesica_0": 1.034747838973999,
+      "geodesica_0.1": 1.304149329662323,
+      "geodesica_1": 1.694570541381836,
+      "recta": 2.214058518409729
+    },
+    "data_distance_mean": {
+      "geodesica_0": 10.768765926361084,
+      "geodesica_0.1": 12.166138648986816,
+      "geodesica_1": 12.134073257446289,
+      "recta": 10.074190139770508
+    },
+    "data_distance_max": {
+      "geodesica_0": 19.987335205078125,
+      "geodesica_0.1": 20.01319980621338,
+      "geodesica_1": 20.021248817443848,
+      "recta": 19.56667995452881
+    },
+    "cycle_error_mean": {
+      "geodesica_0": 3.2749202251434326,
+      "geodesica_0.1": 3.4956202507019043,
+      "geodesica_1": 3.547602891921997,
+      "recta": 3.2418324947357178
+    },
+    "real_path_distance": {
+      "geodesica_0": 11.117110252380371,
+      "geodesica_0.1": 12.427240371704102,
+      "geodesica_1": 12.40912389755249,
+      "recta": 10.460104942321777
+    }
+  }
+}

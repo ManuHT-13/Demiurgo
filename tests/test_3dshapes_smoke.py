@@ -15,7 +15,7 @@ from demiurgo.data.shapes3d import (
 )
 from demiurgo.data.shapes3d import load_or_create_random_train_labels
 from demiurgo.models.resnet import get_resnet18
-from demiurgo.training.train_3dshapes import evaluate_model
+from demiurgo.training.train_3dshapes import classify, evaluate_model
 
 
 def test_synthetic_3dshapes_pipeline_smoke(tmp_path):
@@ -123,3 +123,16 @@ def test_synthetic_3dshapes_pipeline_smoke(tmp_path):
     assert logits.shape == (4, 4)
     assert 0.0 <= metrics["accuracy"] <= 100.0
     assert len(metrics["per_class_accuracy"]) == 4
+
+
+def test_classify_scores_each_head_separately():
+    # Two heads of 2 and 3 classes. The second sample misses the second head.
+    logits = torch.tensor([[5.0, 0, 0, 5, 0], [0, 5.0, 5, 0, 0]])
+    labels = torch.tensor([[0, 1], [1, 2]])
+    loss, predictions, targets = classify(logits, labels, nn.CrossEntropyLoss(), [2, 3])
+    assert (predictions == targets).tolist() == [[True, True], [True, False]]
+    expected = (
+        nn.functional.cross_entropy(logits[:, :2], labels[:, 0])
+        + nn.functional.cross_entropy(logits[:, 2:], labels[:, 1])
+    ) / 2
+    assert torch.isclose(loss, expected)

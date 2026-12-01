@@ -1,0 +1,30 @@
+name: prune
+n_eval: 2000
+twonn_points: 5000
+dims:
+- 2
+- 4
+- 8
+- 16
+- 32
+- 64
+- 128
+- 256
+- 384
+- 512
+methods:
+- walk
+- pca
+- channels_walk
+- channels_variance
+- random
+tolerance: 0.05
+energy_levels:
+- 0.9
+- 0.95
+- 0.99
+validation:
+  dim: auto
+  n_points: 32
+  strips: 8
+  frames: 11

@@ -85,6 +85,8 @@ def plot_class_accuracy(metrics: dict, output_path: Path) -> None:
 
 
 def confusion_from_perfect_class_counts(metrics: dict) -> np.ndarray | None:
+    if metrics["factor"] == "all":
+        return None
     class_names = metrics["class_names"]
     per_class = metrics["test"]["per_class_accuracy"]
     confusion = np.zeros((len(class_names), len(class_names)), dtype=np.int64)
@@ -173,7 +175,7 @@ def export_results(metrics_path: Path, log_path: Path, output_dir: Path) -> None
             figures_dir / "confusion_matrix.png",
             normalize=True,
         )
-    else:
+    elif metrics["factor"] != "all":
         print(
             "Skipped confusion matrix: saved per-class aggregates do not reveal "
             "off-diagonal counts."

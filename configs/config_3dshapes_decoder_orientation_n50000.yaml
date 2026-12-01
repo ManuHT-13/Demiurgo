@@ -1,0 +1,45 @@
+experiment_name: "3dshapes_decoder_from_supervised_orientation_n50000"
+
+# Encoder: ResNet-18 de train_3dshapes.py o train_simclr.py. La
+# normalización y el split se leen de su checkpoint.
+encoder:
+  checkpoint: "experiments/3dshapes_resnet18_supervised_orientation_n50000/checkpoints/best_model.pt"
+  # Último bloque del backbone que se usa. latent_dim es la salida
+  # aplanada (valores para imágenes 64x64 con small_input: false):
+  #   layer1  64x16x16 = 16384
+  #   layer2  128x8x8  = 8192
+  #   layer3  256x4x4  = 4096
+  #   layer3_avg 256 (media espacial de cada canal de layer3)
+  #   layer4  512x2x2  = 2048
+  #   avgpool 512x1x1  = 512
+  layer: "avgpool"
+
+data:
+  h5_path: "data/raw/3dshapes.h5"
+  max_available_ram_fraction: 0.6
+  loader:
+    batch_size: 64
+    num_workers: 0
+    pin_memory: true
+
+training:
+  # Las mismas 50.000 imágenes con las que se entrenó el encoder
+  train_sample_size: 50000
+  train_subset_path: "data/processed/3dshapes_shape_train_subset_seed43_n50000.npz"
+  subset_seed: 43
+  epochs: 10
+  learning_rate: 0.001
+  seed: 42
+  device: "auto"
+  smoke_max_batches: 2
+  progress_interval_batches: 100
+  validation_sample_size: 10000
+  validation_subset_seed: 43
+  evaluate_full_validation_at_end: true
+  early_stopping_patience: 3
+  reconstruction_count: 8
+
+output:
+  checkpoints_dir: "experiments/3dshapes_decoder_from_supervised_orientation_n50000/checkpoints"
+  logs_dir: "runs/3dshapes_decoder_from_supervised_orientation_n50000/logs"
+  results_dir: "results/3dshapes_decoder_from_supervised_orientation_n50000"

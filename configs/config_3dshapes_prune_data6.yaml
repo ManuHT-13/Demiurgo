@@ -1,0 +1,25 @@
+# El decoder, los datos y los paseos se leen de esta configuración. Ejecuta
+# antes scripts/walk_3dshapes.py con ella.
+walk_config: "configs/config_3dshapes_manifold_walk_data6.yaml"
+# Los resultados van a <carpeta del paseo de cada modelo>/<name>.
+name: "prune"
+
+# Imágenes de validación con las que se mide lo que se pierde al podar.
+n_eval: 2000
+# Embeddings de referencia usados para TwoNN en cada tamaño.
+twonn_points: 5000
+
+# Tamaños a los que se poda (número de direcciones que se conservan).
+dims: [2, 4, 8, 16, 32, 64, 128, 256, 384, 512]
+methods: ["walk", "pca", "channels_walk", "channels_variance", "random"]
+# Se elige el tamaño más pequeño cuyo error de reconstrucción no supera en más
+# de este porcentaje al del modelo sin podar.
+tolerance: 0.05
+energy_levels: [0.9, 0.95, 0.99]
+
+# Segundo paseo, dentro del espacio podado con las direcciones del paseo.
+validation:
+  dim: "auto"  # el tamaño elegido, o un número
+  n_points: 32
+  strips: 8
+  frames: 11

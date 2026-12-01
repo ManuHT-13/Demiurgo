@@ -11,3 +11,7 @@ pyyaml
 scikit-learn
 matplotlib
 h5py
+lpips
+pytest
+jupyter
+ipykernel

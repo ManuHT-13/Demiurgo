@@ -1,0 +1,69 @@
+# Modelos que se analizan: nombre y checkpoint de train_decoder.py. El encoder,
+# la normalización y el split se leen a partir de él. Cada script procesa todos,
+# o solo los que se indiquen con --model.
+models:
+  supervised_shape_n50000: "experiments/3dshapes_decoder_from_supervised_shape_n50000/checkpoints/avgpool/best_model.pt"
+  # El mismo encoder con un decoder de otra semilla: separa lo que es del
+  # encoder de lo que es del decoder.
+  supervised_shape_n50000_decoder_seed2: "experiments/3dshapes_decoder_from_supervised_shape_n50000_seed2/checkpoints/avgpool/best_model.pt"
+  simclr_n50000: "experiments/3dshapes_decoder_from_simclr_n50000/checkpoints/avgpool/best_model.pt"
+  random_labels_n50000: "experiments/3dshapes_decoder_from_random_labels_n50000/checkpoints/avgpool/best_model.pt"
+
+# Resultados en <output_root>/<modelo>/<walk_name>/. Cambia walk_name al
+# cambiar los parámetros del paseo para no mezclar resultados.
+output_root: "results/manifold_walk"
+walk_name: "data_tangent_normal"
+cache_dir: "results/manifold_walk/cache"
+device: "auto"
+seed: 0
+
+data:
+  h5_path: "data/raw/3dshapes.h5"
+  max_available_ram_fraction: 0.6
+  # Los puntos de partida salen de validación y la referencia de train.
+  n_points: 200
+  reference_size: 20000
+
+# Baja batch_size si la GPU se queda sin memoria. Cada lote se guarda en caché,
+# así que una ejecución interrumpida continúa donde se quedó.
+batch_size: 16
+perceptual: true  # LPIPS (AlexNet)
+
+walk:
+  n_steps: 40
+  step_mode: "latent"  # "latent" o "image"
+  # En "latent", múltiplo de la distancia típica entre embeddings vecinos.
+  step_size: 0.5
+  recompute_every: 5
+  direction: "v1"  # "v1" o "tracked"
+  # Corrección solo perpendicular al plano local de los datos (ver tangent_*).
+  projection: "normal"  # "none", "norm", "knn" o "normal"
+  # 1 devuelve z al plano en cada paso; 0 no corrige nada.
+  normal_strength: 1.0
+  project_every: 1
+  knn: 10
+  knn_blend: 0.5
+  # Direcciones que se calculan en cada punto. Para medir cuántas usa el
+  # manifold hacen falta suficientes: si "captured_energy" queda lejos de 1,
+  # súbelo. Más k hace el paseo más lento.
+  k: 32
+  # Las direcciones se buscan solo en el plano tangente de los datos: una PCA
+  # de los 100 embeddings reales más cercanos, reducida a 10 direcciones. Así
+  # el paseo recorre el manifold de los datos y no su borde. k se limita a 10.
+  tangent: "data"
+  tangent_neighbors: 100
+  tangent_dim: 10
+  # Mira "residual" en steps.csv: cerca de 0 indica que la SVD ha convergido.
+  # Si no, sube estos dos valores. Con oversample = 512 - k y n_iter = 0 la SVD
+  # es exacta (unas 5 veces más lenta), útil para validar unos pocos puntos.
+  oversample: 10
+  n_iter: 4
+  n_probes: 32
+
+dimension:
+  rel_thresholds: [0.01, 0.05, 0.1]
+  energy: 0.95
+
+strips:
+  count: 20
+  frames: 11

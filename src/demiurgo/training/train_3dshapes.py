@@ -1,4 +1,8 @@
-"""Train a supervised ResNet-18 on one 3D Shapes latent factor."""
+"""Train a supervised ResNet-18 on one 3D Shapes latent factor, or on all of them.
+
+With ``factor: "all"`` the classifier has one head per factor, laid side by side
+in the output layer, and the loss is the mean cross-entropy of the heads.
+"""
 
 import argparse
 import csv
@@ -93,6 +97,20 @@ def prepare_batch(
     return images, labels.to(device, non_blocking=True)
 
 
+def classify(
+    logits: torch.Tensor,
+    labels: torch.Tensor,
+    criterion: nn.Module,
+    head_sizes: list[int],
+) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+    """Mean loss of the heads, plus predictions and targets as (B, heads)."""
+    heads = logits.split(head_sizes, dim=1)
+    targets = labels.reshape(len(logits), len(head_sizes))
+    losses = [criterion(head, targets[:, i]) for i, head in enumerate(heads)]
+    predictions = torch.stack([head.argmax(dim=1) for head in heads], dim=1)
+    return torch.stack(losses).mean(), predictions, targets
+
+
 def train_one_epoch(
     model: nn.Module,
     loader: DataLoader,
@@ -106,6 +124,7 @@ def train_one_epoch(
     label: str,
     progress_interval: int,
     max_batches: int | None = None,
+    head_sizes: list[int] | None = None,
 ) -> tuple[float, float, int]:
     model.train()
     loss_sum = torch.zeros((), device=device)
@@ -119,14 +138,16 @@ def train_one_epoch(
         optimizer.zero_grad(set_to_none=True)
         with torch.autocast(device_type=device.type, enabled=use_amp):
             logits = model(images)
-            loss = criterion(logits, labels)
+            loss, predictions, targets = classify(
+                logits, labels, criterion, head_sizes or [logits.size(1)]
+            )
         scaler.scale(loss).backward()
         scaler.step(optimizer)
         scaler.update()
 
         sample_count += labels.size(0)
         loss_sum.add_(loss.detach() * labels.size(0))
-        correct.add_((logits.argmax(dim=1) == labels).sum())
+        correct.add_((predictions == targets).sum())
 
         if batch_number % progress_interval == 0:
             synchronize_device(device)
@@ -146,7 +167,7 @@ def train_one_epoch(
         )
     return (
         float(loss_sum.item()) / sample_count,
-        100.0 * int(correct.item()) / sample_count,
+        100.0 * int(correct.item()) / (sample_count * targets.size(1)),
         batch_number,
     )
 
@@ -163,12 +184,14 @@ def evaluate_model(
     label: str = "Validation",
     progress_interval: int = 20,
     max_batches: int | None = None,
+    head_sizes: list[int] | None = None,
 ) -> dict:
+    """With one head, ``class_names`` are its classes; with several, the heads."""
+    head_sizes = head_sizes or [len(class_names)]
     model.eval()
     loss_sum = torch.zeros((), device=device)
-    confusion = torch.zeros(
-        (len(class_names), len(class_names)), dtype=torch.int64, device=device
-    )
+    correct_counts = torch.zeros(len(class_names), dtype=torch.int64, device=device)
+    support_counts = torch.zeros_like(correct_counts)
     sample_count = 0
     started_at = time.perf_counter()
     batches = loader if max_batches is None else itertools.islice(loader, max_batches)
@@ -176,16 +199,18 @@ def evaluate_model(
     for batch_number, (images, labels) in enumerate(batches, start=1):
         images, labels = prepare_batch(images, labels, device, mean, std)
         logits = model(images)
-        loss = criterion(logits, labels)
-        predictions = logits.argmax(dim=1)
+        loss, predictions, targets = classify(logits, labels, criterion, head_sizes)
         sample_count += labels.size(0)
         loss_sum.add_(loss.detach() * labels.size(0))
-        confusion.add_(
-            torch.bincount(
-                labels * len(class_names) + predictions,
-                minlength=len(class_names) ** 2,
-            ).reshape(len(class_names), len(class_names))
-        )
+        hits = predictions == targets
+        if len(head_sizes) == 1:
+            correct_counts += torch.bincount(targets[hits], minlength=len(class_names))
+            support_counts += torch.bincount(
+                targets.flatten(), minlength=len(class_names)
+            )
+        else:
+            correct_counts += hits.sum(dim=0)
+            support_counts += labels.size(0)
 
         if batch_number % progress_interval == 0:
             synchronize_device(device)
@@ -197,9 +222,8 @@ def evaluate_model(
 
     if sample_count == 0:
         raise ValueError(f"{label} loader yielded no batches")
-    confusion = confusion.cpu().numpy()
-    correct_by_class = np.diag(confusion)
-    support_by_class = confusion.sum(axis=1)
+    correct_by_class = correct_counts.cpu().numpy()
+    support_by_class = support_counts.cpu().numpy()
 
     per_class = {}
     for class_index, class_name in enumerate(class_names):
@@ -213,11 +237,12 @@ def evaluate_model(
         }
 
     total_correct = int(correct_by_class.sum())
+    total_support = int(support_by_class.sum())
     return {
         "loss": float(loss_sum.item()) / sample_count,
-        "accuracy": 100.0 * total_correct / sample_count,
+        "accuracy": 100.0 * total_correct / total_support,
         "correct": total_correct,
-        "support": sample_count,
+        "support": total_support,
         "per_class_accuracy": per_class,
     }
 
@@ -256,21 +281,43 @@ def main() -> None:
     data_config = config["data"]
     training_config = config["training"]
     factor = data_config["factor"]
-    if factor not in FACTOR_COLUMNS:
-        raise ValueError(f"factor must be one of {FACTOR_COLUMNS}")
+    if factor != "all" and factor not in FACTOR_COLUMNS:
+        raise ValueError(f"factor must be 'all' or one of {FACTOR_COLUMNS}")
+    factors = FACTOR_COLUMNS if factor == "all" else (factor,)
     if config["model"].get("pretrained", False):
         raise ValueError("3D Shapes experiments require ResNet-18 initialized from scratch")
 
-    factor_values = read_factor_values(h5_path, factor)
-    class_values, class_indices = encode_factor_values(factor_values)
-    class_names = [f"{factor}={value:g}" for value in class_values]
+    encoded = [
+        encode_factor_values(read_factor_values(h5_path, name)) for name in factors
+    ]
+    head_sizes = [len(values) for values, _ in encoded]
+    if factor == "all":
+        class_indices = np.stack([indices for _, indices in encoded], axis=1)
+        class_names = list(factors)
+        saved_class_values = {
+            name: values.tolist() for name, (values, _) in zip(factors, encoded)
+        }
+        class_accuracy_columns = [f"val_accuracy_{name}" for name in factors]
+    else:
+        class_values, class_indices = encoded[0]
+        class_names = [f"{factor}={value:g}" for value in class_values]
+        saved_class_values = class_values.tolist()
+        class_accuracy_columns = [
+            f"val_accuracy_{factor}_{value:g}" for value in class_values
+        ]
+
     split_config = data_config["split"]
+    # The split has its own factor so that runs on different targets can share it.
+    split_factor = split_config.get("factor", factor)
+    split_values, split_classes = encode_factor_values(
+        read_factor_values(h5_path, split_factor)
+    )
     splits = load_or_create_split(
         split_path=split_config["path"],
-        class_indices=class_indices,
-        class_values=class_values,
-        factor=factor,
-        seed=training_config["seed"],
+        class_indices=split_classes,
+        class_values=split_values,
+        factor=split_factor,
+        seed=split_config.get("seed", training_config["seed"]),
         train_fraction=split_config["train"],
         val_fraction=split_config["val"],
         test_fraction=split_config["test"],
@@ -287,6 +334,8 @@ def main() -> None:
     random_label_seed = None
     random_labels_path = None
     if label_mode == "random_train":
+        if factor == "all":
+            raise ValueError("random_train only supports a single factor")
         random_label_seed = int(data_config["random_label_seed"])
         random_labels_path = Path(data_config["random_train_labels_path"])
         train_target_indices = load_or_create_random_train_labels(
@@ -317,9 +366,9 @@ def main() -> None:
     image_load_started = time.perf_counter()
     with h5py.File(h5_path, "r") as h5_file:
         image_count = h5_file["images"].shape[0]
-    if image_count != class_indices.size:
+    if image_count != len(class_indices):
         raise ValueError(
-            f"Image count {image_count} does not match labels {class_indices.size}"
+            f"Image count {image_count} does not match labels {len(class_indices)}"
         )
     # Load only the images this run uses. From here on, indices and label
     # arrays refer to positions in the loaded tensor, not in the HDF5 file.
@@ -407,13 +456,13 @@ def main() -> None:
             seed + 1,
         )
     train_target_class_names = (
-        [f"random_target={class_index}" for class_index in range(len(class_values))]
+        [f"random_target={class_index}" for class_index in range(head_sizes[0])]
         if label_mode == "random_train"
         else class_names
     )
 
     model = get_resnet18(
-        num_classes=len(class_values), pretrained=False, small_input=False
+        num_classes=sum(head_sizes), pretrained=False, small_input=False
     ).to(device)
     mean = torch.tensor(normalization["mean"], dtype=torch.float32, device=device).view(1, 3, 1, 1)
     std = torch.tensor(normalization["std"], dtype=torch.float32, device=device).view(1, 3, 1, 1)
@@ -459,9 +508,6 @@ def main() -> None:
     checkpoint_dir.mkdir(parents=True, exist_ok=True)
     log_dir.mkdir(parents=True, exist_ok=True)
     log_path = log_dir / "training_log.csv"
-    class_accuracy_columns = [
-        f"val_accuracy_{factor}_{value:g}" for value in class_values
-    ]
     with log_path.open("w", newline="", encoding="utf-8") as log_file:
         writer = csv.writer(log_file)
         writer.writerow(
@@ -505,6 +551,7 @@ def main() -> None:
             label="Benchmark train",
             progress_interval=progress_interval,
             max_batches=benchmark_train_limit,
+            head_sizes=head_sizes,
         )
         synchronize_device(device)
         measured_train_seconds = time.perf_counter() - train_started
@@ -525,6 +572,7 @@ def main() -> None:
                 label="Benchmark train evaluation",
                 progress_interval=progress_interval,
                 max_batches=benchmark_train_limit,
+                head_sizes=head_sizes,
             )
             synchronize_device(device)
             measured_train_eval_seconds = time.perf_counter() - train_eval_started
@@ -545,6 +593,7 @@ def main() -> None:
             label="Benchmark validation",
             progress_interval=progress_interval,
             max_batches=benchmark_val_limit,
+            head_sizes=head_sizes,
         )
         synchronize_device(device)
         measured_val_seconds = time.perf_counter() - val_started
@@ -672,39 +721,38 @@ def main() -> None:
     last_epoch = 0
     last_training_metrics = None
     benchmark_path = Path(output_config["logs_dir"]) / "benchmark" / "runtime_estimate.json"
-    if not benchmark_path.is_file():
-        raise FileNotFoundError(
-            "Run the batch benchmark first with --benchmark before full training"
-        )
-    with benchmark_path.open("r", encoding="utf-8") as benchmark_file:
-        runtime_estimate = json.load(benchmark_file)
-    if not runtime_estimate["fits_runtime_budget"]:
-        raise RuntimeError(
-            "The benchmark estimates the requested run will exceed the configured "
-            "runtime budget; full training was not started."
-        )
-    expected_train_seconds = runtime_estimate["estimated_train_seconds_per_epoch"]
-    expected_val_seconds = runtime_estimate["estimated_validation_seconds_per_epoch"]
-    estimated_test_seconds = runtime_estimate["estimated_test_seconds"]
+    # The benchmark is optional; without it there is no runtime budget check.
+    runtime_estimate = None
+    if benchmark_path.is_file():
+        with benchmark_path.open("r", encoding="utf-8") as benchmark_file:
+            runtime_estimate = json.load(benchmark_file)
+        if not runtime_estimate["fits_runtime_budget"]:
+            raise RuntimeError(
+                "The benchmark estimates the requested run will exceed the configured "
+                "runtime budget; full training was not started."
+            )
     reached_target_epoch = None
     for epoch in range(1, epochs + 1):
-        elapsed_before_epoch = time.perf_counter() - training_started
-        remaining_epochs = epochs - epoch + 1
-        remaining_validations = sum(
-            should_validate(number, epochs, validation_interval)
-            for number in range(epoch, epochs + 1)
-        )
-        estimated_remaining_seconds = (
-            remaining_epochs * expected_train_seconds
-            + remaining_validations * expected_val_seconds
-            + estimated_test_seconds
-        )
-        if elapsed_before_epoch + estimated_remaining_seconds > max_runtime_seconds:
-            print(
-                f"Stopping before epoch {epoch}: estimated remaining time would "
-                "exceed the runtime budget."
+        if runtime_estimate is not None:
+            elapsed_before_epoch = time.perf_counter() - training_started
+            remaining_epochs = epochs - epoch + 1
+            remaining_validations = sum(
+                should_validate(number, epochs, validation_interval)
+                for number in range(epoch, epochs + 1)
             )
-            break
+            estimated_remaining_seconds = (
+                remaining_epochs
+                * runtime_estimate["estimated_train_seconds_per_epoch"]
+                + remaining_validations
+                * runtime_estimate["estimated_validation_seconds_per_epoch"]
+                + runtime_estimate["estimated_test_seconds"]
+            )
+            if elapsed_before_epoch + estimated_remaining_seconds > max_runtime_seconds:
+                print(
+                    f"Stopping before epoch {epoch}: estimated remaining time would "
+                    "exceed the runtime budget."
+                )
+                break
 
         synchronize_device(device)
         train_started = time.perf_counter()
@@ -720,6 +768,7 @@ def main() -> None:
             use_amp,
             label=f"Epoch {epoch}/{epochs}",
             progress_interval=progress_interval,
+            head_sizes=head_sizes,
         )
         synchronize_device(device)
         train_elapsed = time.perf_counter() - train_started
@@ -739,6 +788,7 @@ def main() -> None:
                 train_target_class_names,
                 label=f"Epoch {epoch}/{epochs} train evaluation",
                 progress_interval=progress_interval,
+                head_sizes=head_sizes,
             )
             synchronize_device(device)
             train_eval_elapsed = time.perf_counter() - train_eval_started
@@ -778,6 +828,7 @@ def main() -> None:
                 class_names,
                 label=f"Epoch {epoch}/{epochs} validation",
                 progress_interval=progress_interval,
+                head_sizes=head_sizes,
             )
             synchronize_device(device)
             val_elapsed = time.perf_counter() - val_started
@@ -849,7 +900,7 @@ def main() -> None:
                     ),
                     "train_subset_seed": train_subset_seed,
                     "training_metrics": epoch_training_metrics,
-                    "class_values": class_values.tolist(),
+                    "class_values": saved_class_values,
                     "class_names": class_names,
                     "split_path": str(split_config["path"]),
                     "validation_metrics": validation,
@@ -885,7 +936,7 @@ def main() -> None:
             ),
             "train_subset_seed": train_subset_seed,
             "training_metrics": last_training_metrics,
-            "class_values": class_values.tolist(),
+            "class_values": saved_class_values,
             "class_names": class_names,
             "split_path": str(split_config["path"]),
             "runtime_estimate": runtime_estimate,
@@ -911,7 +962,7 @@ def main() -> None:
             str(train_subset_path) if train_subset_path is not None else None
         ),
         "train_subset_seed": train_subset_seed,
-        "class_values": class_values.tolist(),
+        "class_values": saved_class_values,
         "class_names": class_names,
         "seed": seed,
         "split_path": str(split_config["path"]),
@@ -946,6 +997,7 @@ def main() -> None:
         class_names,
         label="Final test",
         progress_interval=progress_interval,
+        head_sizes=head_sizes,
     )
     print(f"Final test accuracy: {metrics['test']['accuracy']:.2f}%")
 

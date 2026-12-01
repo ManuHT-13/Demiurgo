@@ -19,7 +19,7 @@ import yaml
 from matplotlib import pyplot as plt
 from torch.utils.data import DataLoader, Dataset
 
-from demiurgo.data.shapes3d import load_images_uint8
+from demiurgo.data.shapes3d import load_images_uint8, load_or_create_train_subset
 from demiurgo.models.conv_autoencoder import ConvAutoencoder64
 from demiurgo.utils.seed import set_seed
 
@@ -90,7 +90,10 @@ def load_or_create_unsupervised_split(
     if split_path.exists():
         with np.load(split_path, allow_pickle=False) as archive:
             saved_metadata = json.loads(str(archive["metadata"].item()))
-            if saved_metadata != metadata:
+            keys = set(metadata)
+            if "factor" in saved_metadata:  # supervised split, only indices are used
+                keys.remove("mode")
+            if any(saved_metadata.get(key) != metadata[key] for key in keys):
                 raise ValueError(
                     f"Existing split metadata does not match this run: {split_path}"
                 )
@@ -164,6 +167,26 @@ def select_split_indices(
     rng = np.random.default_rng(seed)
     return rng.choice(indices, size=sample_count, replace=False).astype(
         np.int64, copy=False
+    )
+
+
+def select_train_indices(
+    split_train_indices: np.ndarray, training_config: dict, seed: int
+) -> np.ndarray:
+    """Use the shared sample file if configured, otherwise sample in memory."""
+    subset_path = training_config.get("train_subset_path")
+    if subset_path is None:
+        return select_split_indices(
+            split_train_indices,
+            training_config.get("train_sample_size"),
+            int(training_config.get("train_subset_seed", seed)),
+            "train",
+        )
+    return load_or_create_train_subset(
+        subset_path,
+        split_train_indices,
+        sample_count=int(training_config["train_sample_size"]),
+        seed=int(training_config.get("subset_seed", seed)),
     )
 
 
@@ -359,17 +382,12 @@ def run_training(config: dict, smoke: bool = False) -> dict:
     splits = load_or_create_unsupervised_split(
         split_config["path"],
         sample_count,
-        seed,
+        int(split_config.get("seed", seed)),
         float(split_config["train"]),
         float(split_config["val"]),
         float(split_config["test"]),
     )
-    train_indices = select_split_indices(
-        splits["train"],
-        training_config.get("train_sample_size"),
-        int(training_config.get("train_subset_seed", seed)),
-        "train",
-    )
+    train_indices = select_train_indices(splits["train"], training_config, seed)
     val_indices = select_split_indices(
         splits["val"],
         training_config.get("validation_sample_size"),

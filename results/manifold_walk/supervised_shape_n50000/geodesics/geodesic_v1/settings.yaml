@@ -1,0 +1,22 @@
+model: supervised_shape_n50000
+decoder_checkpoint: experiments/3dshapes_decoder_from_supervised_shape_n50000/checkpoints/avgpool/best_model.pt
+name: geodesic_v1
+pairs_per_factor: 8
+factor_steps:
+  floor_hue: 5
+  wall_hue: 5
+  object_hue: 5
+  scale: 4
+  shape: 1
+  orientation: 7
+random_pairs: 8
+path_points: 16
+density_weights:
+- 0.0
+- 0.1
+- 1.0
+optimization:
+  steps: 300
+  learning_rate: 0.05
+  neighbors: 10
+frames: 8

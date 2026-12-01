@@ -1,0 +1,40 @@
+experiment_name: "3dshapes_conv_autoencoder_n50000"
+
+data:
+  h5_path: "data/raw/3dshapes.h5"
+  max_available_ram_fraction: 0.6
+  # Split supervisado, común a todos los modelos (aquí no se leen etiquetas).
+  split:
+    path: "data/processed/3dshapes_shape_split_seed42.npz"
+    seed: 42
+    train: 0.70
+    val: 0.15
+    test: 0.15
+  loader:
+    batch_size: 64
+    num_workers: 0
+    pin_memory: true
+
+model:
+  latent_dim: 64
+
+training:
+  train_sample_size: 50000
+  train_subset_path: "data/processed/3dshapes_shape_train_subset_seed43_n50000.npz"
+  subset_seed: 43
+  epochs: 10
+  learning_rate: 0.001
+  seed: 42
+  device: "auto"
+  smoke_max_batches: 2
+  progress_interval_batches: 100
+  validation_sample_size: 10000
+  validation_subset_seed: 43
+  evaluate_full_validation_at_end: true
+  early_stopping_patience: 3
+  reconstruction_count: 8
+
+output:
+  checkpoints_dir: "experiments/3dshapes_conv_autoencoder_n50000/checkpoints"
+  logs_dir: "runs/3dshapes_conv_autoencoder_n50000/logs"
+  results_dir: "results/3dshapes_conv_autoencoder_n50000"

@@ -1,0 +1,4 @@
+model,regime,twonn,walk_dims_95,pca_dims_95,reconstruction_mse,prune_walk,prune_pca,prune_channels_walk,prune_channels_variance,prune_random
+supervised_shape_n50000,supervised (correct labels),5.513429040342643,8,3,0.06279249489307404,64,128,512,512,512
+supervised_shape_n50000_decoder_seed2,supervised (correct labels),5.513429040342643,8,3,0.06304715573787689,64,128,512,512,512
+simclr_n50000,simclr,3.860713915330299,8,71,0.056228820234537125,32,128,384,384,512
