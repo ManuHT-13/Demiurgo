@@ -9,7 +9,7 @@ Ejecución completa de la secuencia E0-E5 de [secuencia_experimentos.md](../secu
 - **La rotación con escala de Plato's Key infravalora mucho lo que comparten dos redes de visión.** Entre especialistas de tareas distintas, en la cuarta capa, Procrustes transfiere el 2% (sonda) o el 1% (stitching real), y la **rotación blanqueada** el 52% o el 24%. Sigue siendo un mapa cerrado de una SVD. Pasa en 56 pares de modelos, entre CNN y ResNet, y los controles dan 0.
 - **La razón es que la información está, pero en direcciones de poca varianza.** Un especialista en forma permite leer el color del suelo al 98% en su capa media, pero el CKA con el target ideal es 0,05. Procrustes pondera por varianza y no lo ve; la blanqueada pondera por correlación.
 - **La similitud geométrica no sirve para elegir dónde coser**, como en Plato's Key con LLMs. CKA y las demás puntuaciones sin etiquetas eligen la primera capa; la transferencia buena está en las capas 3-4.
-- **El hub blanqueado sirve para enchufar modelos nuevos:** con una sola SVD, una cabeza entrenada antes recupera el 85-95% de lo que daría reentrenar, unos 15 puntos más que el mejor mapa directo por pares.
+- **El hub blanqueado sirve para enchufar modelos nuevos:** con una sola SVD, una cabeza entrenada antes recupera el 85-95% de lo que daría reentrenar. Pero solo supera en 2-6 puntos a los mapas directos por pares también blanqueados: casi toda la mejora viene del blanqueado, no del hub (ver "Revisión de sesgos").
 - **La edición por subespacios nombrados funciona cuando el espacio está blanqueado** (cambiar el color del suelo, la pared o el objeto: 90-100% de acierto), pero la ventaja viene del blanqueado, no de la fusión en el hub.
 - **Lo que no salió:** detectar las capas buenas sin etiquetas, y que el hub gane a la concatenación en compacidad o edición.
 
@@ -85,7 +85,7 @@ Hub con `r18_forma`, `color_s0`, `escala_orient` y `r18_simclr` en la capa media
 | Prueba | Resultado | ¿Gana a la concatenación? |
 |---|---|---|
 | Compacidad | 79 dimensiones dan 0,992 en los 6 factores (concatenación: 512 dimensiones, 0,999) | No: un PCA de la concatenación a 64 dimensiones da 0,991 |
-| Plug-in (modelo nuevo con 1 SVD) | Hub blanqueado: 0,63-0,83 (reentrenar: 0,70-0,93; mejor mapa por pares: 0,54-0,67) | **Sí** |
+| Plug-in (modelo nuevo con 1 SVD) | Hub blanqueado: 0,63-0,83 (reentrenar: 0,70-0,93; mejor mapa por pares blanqueado: 0,61-0,78) | Sí, por 2-6 puntos |
 | Forja (cambiar un factor) | Blanqueada: cambio correcto 0,57-0,68, resto conservado 0,92-0,95; colores 0,90-1,00, forma y orientación 0,52, escala 0,16 | No: la concatenación blanqueada edita igual o mejor |
 | Redundancia | El hub explica el 87-93% de cualquier modelo nuevo, también el de etiquetas aleatorias | No discrimina |
 
@@ -101,6 +101,25 @@ En la capa final no hay nada compartido y el hub pierde información, como era d
 - **La retención relativa al techo engaña al elegir capas** (premia receptores con techo bajo). Para elegir capas hay que usar el acierto absoluto.
 - **Novedad sin contrastar:** que blanquear (o CCA) alinee mejor que Procrustes puede estar descrito en la literatura de SVCCA y CCA para comparar representaciones. Lo propio aquí sería el banco controlado con verdad terreno y la lectura funcional (stitching, decoder y forja). Hay que revisarlo antes de afirmarlo.
 - **El juez de suelo y pared** usa una zona fija de la imagen; en reconstrucciones borrosas puede fallar por motivos distintos al factor.
+
+## Revisión de sesgos (2026-12-03)
+
+Revisión a posteriori de las decisiones que podían inclinar los resultados hacia la conclusión.
+
+**Encontrado y corregido:**
+- **Plug-in de E5:** la línea base de mapas por pares usaba Procrustes sin blanquear, mientras que el hub estaba blanqueado. Con pares blanqueados, la ventaja del hub baja de ~15 a 2-6 puntos. Casi toda la mejora venía del blanqueado. Corregido arriba y en [E5](../hub/notas/E5_hub.md).
+
+**Señalado, sin cambiar números:**
+- **Ejemplo elegido a dedo:** el "caso análogo al piloto" (`escala_orient` → `forma_s0`, 0,67 → 0,93) es el par que más se le parece. Otros pares análogos dan una blanqueada más baja que la sonda del donante (0,66 frente a 0,84 en forma → color). La tabla completa está en [E3](../hub/notas/E3_alineacion.md).
+- **Blanqueada frente a ridge:** gana en c1, c2 y c4, pero empata o pierde ligeramente en c3 en algunas categorías. "Igual o mejor" es más exacto que "gana".
+- **El juez usa las cabezas de `forma_s0`, `color_s0` y `escala_orient`**, que también están en el zoo. Afecta por igual a todos los mapas que se comparan, así que no cambia el orden, pero las cifras absolutas de forja y decoder dependen de ese juez.
+- **La sonda del receptor normaliza con las estadísticas de B**, lo que penaliza a cualquier mapa que no reproduzca la escala por dirección de B (Procrustes no lo hace; la blanqueada sí por construcción). Es parte del fenómeno, no un artefacto: el stitching real, con el código del piloto y sin sondas, da el mismo orden.
+
+**Comprobado y sin problemas:**
+- Sin solapes entre entrenamiento, anclas y evaluación; ninguna ancla ni imagen de evaluación vista por las ResNet.
+- Etiquetas alineadas con los embeddings; los embeddings guardados se reproducen al recalcularlos (diferencia máxima 0,0005, redondeo de float16).
+- Todos los mapas comparten el mismo PCA, las mismas anclas y la misma evaluación.
+- Los modelos del hub y los candidatos se fijaron en el config antes de ver los resultados de E5.
 
 ## Registro de lo realizado
 

@@ -23,7 +23,7 @@
 
 La fusión es 6,5 veces más pequeña que la concatenación, pero **un PCA de la concatenación consigue lo mismo**, así que la ventaja en compacidad no es del hub. El subespacio compartido es pequeño (12 direcciones, ~3% de la varianza de cada modelo).
 
-### Interoperabilidad (plug-in): aquí gana el hub blanqueado
+### Interoperabilidad (plug-in): el hub blanqueado gana, pero por poco
 
 Acierto medio en los 6 factores de una cabeza entrenada antes, aplicada al modelo nuevo sin reentrenar:
 
@@ -36,7 +36,18 @@ Acierto medio en los 6 factores de una cabeza entrenada antes, aplicada al model
 | r18_forma (deja-uno-fuera) | **0,82** | 0,59 | 0,59 | 0,14 | 0,88 |
 | escala_orient (deja-uno-fuera) | **0,76** | 0,52 | 0,55 | 0,13 | 0,87 |
 
-Con una sola SVD, el hub blanqueado recupera el **85-95% de lo que da reentrenar** y supera en ~15 puntos al mejor mapa directo por pares. Es el argumento fuerte de la sección 7.7 del plan.
+Con una sola SVD, el hub blanqueado recupera el **85-95% de lo que da reentrenar**.
+
+**Corrección (revisión del 2026-12-03):** la columna "mejor mapa por pares" usa Procrustes **sin blanquear**, así que la comparación favorecía al hub. Con mapas por pares también blanqueados (misma cabeza propia de cada modelo del hub):
+
+| Modelo nuevo | Hub blanqueado | Pares blanqueados (media / mejor) |
+|---|---|---|
+| forma_s0 | 0,83 | 0,77 / 0,78 |
+| forma_s1 | 0,82 | 0,75 / 0,76 |
+| color_s1 | 0,71 | 0,68 / 0,69 |
+| r18_aleatorio | 0,63 | 0,60 / 0,61 |
+
+La ventaja real del hub es de **2-6 puntos sobre el mejor par** (que en la práctica no se conoce de antemano) y de 3-6 sobre la media de pares. La mayor parte de la mejora frente a Procrustes viene del blanqueado, no del hub.
 
 ### Edición (forja): funciona al blanquear, pero no por la fusión
 
@@ -66,10 +77,10 @@ El hub explica el 87-93% de la varianza de cualquier candidato, incluido el de e
 | Criterio | ¿Gana a la concatenación? |
 |---|---|
 | Compacidad | No (un PCA de la concatenación iguala) |
-| Interoperabilidad | **Sí**, el hub blanqueado: 0,63-0,83 con una SVD frente a 0,54-0,67 de los mapas por pares |
+| Interoperabilidad | **Sí, por poco**: 0,63-0,83 con una SVD frente a 0,61-0,78 del mejor mapa por pares blanqueado |
 | Edición | No; la edición funciona, pero en la concatenación blanqueada igual o mejor |
 
-Se cumple en interoperabilidad, que el plan señalaba como el argumento más fuerte.
+Se cumple en interoperabilidad, con una ventaja pequeña (2-6 puntos). El blanqueado aporta mucho más que el hub.
 
 ## Qué falló
 
