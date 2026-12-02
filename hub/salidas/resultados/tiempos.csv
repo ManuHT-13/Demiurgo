@@ -1,0 +1,45 @@
+fase,segundos,fecha
+E0,132.7,2026-12-02 21:12
+E1 forma_s0,176.0,2026-12-02 21:16
+E1 forma_s1,162.5,2026-12-02 21:19
+E1 color_s0,159.9,2026-12-02 21:21
+E1 color_s1,161.3,2026-12-02 21:24
+E1 escala_orient,158.4,2026-12-02 21:27
+E1 extraer forma_s0,18.8,2026-12-02 21:28
+E1 extraer forma_s1,15.5,2026-12-02 21:28
+E1 extraer color_s0,15.4,2026-12-02 21:29
+E1 extraer color_s1,9.1,2026-12-02 21:29
+E1 extraer forma_s0,16.2,2026-12-02 21:31
+E1 extraer forma_s1,18.5,2026-12-02 21:31
+E1 extraer color_s0,7.3,2026-12-02 21:31
+E1 extraer color_s1,8.1,2026-12-02 21:32
+E1 extraer escala_orient,8.7,2026-12-02 21:32
+E1 extraer r18_forma,21.5,2026-12-02 21:32
+E1 extraer r18_simclr,20.2,2026-12-02 21:32
+E1 extraer r18_aleatorio,20.2,2026-12-02 21:33
+E1 modelos (total),122.2,2026-12-02 21:33
+E1 decoder r18_simclr c3,530.7,2026-12-02 21:42
+E2,934.3,2026-12-02 21:48
+E1 decoder r18_simclr c3,69.1,2026-12-02 21:51
+E1 decoder r18_simclr emb,73.6,2026-12-02 21:52
+E1 decoder r18_forma c3,71.4,2026-12-02 21:53
+E1 decoder r18_forma emb,72.8,2026-12-02 21:54
+E1 decoder forma_s0 c3,72.9,2026-12-02 21:56
+E1 decoder forma_s0 emb,72.9,2026-12-02 21:57
+E1 decoder forma_s1 c3,74.1,2026-12-02 21:58
+E1 decoder forma_s1 emb,73.3,2026-12-02 21:59
+E1 decoder color_s0 c3,73.2,2026-12-02 22:01
+E1 decoder color_s0 emb,73.0,2026-12-02 22:02
+E1 decoders (total),774.7,2026-12-02 22:02
+E3 alineacion,1534.1,2026-12-02 22:27
+E4,24.7,2026-12-02 22:30
+E5 hub c3,260.6,2026-12-02 22:46
+E5 hub c3,358.5,2026-12-02 22:52
+E5 hub emb,356.9,2026-12-02 22:58
+E3b stitching,197.6,2026-12-02 23:01
+E5 hub c3,243.5,2026-12-02 23:07
+E5 hub c3,234.2,2026-12-02 23:11
+E5 hub emb,223.5,2026-12-02 23:15
+E5 hub c3,243.2,2026-12-02 23:19
+E5 hub c3,242.3,2026-12-02 23:23
+E5 hub emb,222.6,2026-12-02 23:27

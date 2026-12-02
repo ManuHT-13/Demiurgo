@@ -1,0 +1,11 @@
+mapa,capa,ret_directa,ret_cadena,distancia_relativa
+blanqueada,c1,0.64,0.555,0.083
+blanqueada,c2,0.662,0.564,0.227
+blanqueada,c3,0.725,0.627,0.428
+blanqueada,c4,0.683,0.595,0.624
+blanqueada,emb,0.439,0.352,0.842
+procrustes,c1,0.526,0.451,0.09
+procrustes,c2,0.479,0.389,0.287
+procrustes,c3,0.44,0.358,0.554
+procrustes,c4,0.277,0.238,0.869
+procrustes,emb,0.267,0.212,0.967

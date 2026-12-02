@@ -1,0 +1,13 @@
+categoria,capa,affine,barajada,procrustes,random,whitened
+aleatorio -> especialista,c2,0.235,-0.005,0.216,0.003,0.365
+aleatorio -> especialista,c3,0.103,-0.002,0.08,-0.011,0.197
+aleatorio -> especialista,c4,0.12,0.003,0.055,-0.012,0.244
+misma tarea,c2,0.852,-0.005,0.748,0.031,0.921
+misma tarea,c3,0.681,0.004,0.592,-0.013,0.804
+misma tarea,c4,0.998,-0.014,0.771,-0.011,0.994
+simclr -> especialista,c2,0.535,-0.011,0.35,-0.012,0.646
+simclr -> especialista,c3,0.304,-0.006,0.233,0.001,0.478
+simclr -> especialista,c4,0.537,0.018,0.234,-0.026,0.527
+tareas distintas,c2,0.496,0.001,0.292,0.002,0.62
+tareas distintas,c3,0.142,-0.005,0.047,-0.007,0.268
+tareas distintas,c4,0.166,-0.001,0.014,-0.009,0.243

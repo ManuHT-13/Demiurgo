@@ -1,0 +1,31 @@
+categoria,capa_B,aleatoria,barajada,blanqueada,mlp,procrustes,ridge
+aleatorio -> especialista,c1,0.006,0.031,0.612,0.753,0.469,0.435
+aleatorio -> especialista,c2,-0.003,0.006,0.438,0.689,0.299,0.387
+aleatorio -> especialista,c3,0.005,-0.001,0.446,0.724,0.243,0.459
+aleatorio -> especialista,c4,-0.001,-0.003,0.472,0.777,0.159,0.51
+aleatorio -> especialista,emb,0.005,-0.0,0.357,0.682,0.216,0.398
+especialista -> no supervisado,c1,-0.007,-0.003,0.621,0.721,0.465,0.514
+especialista -> no supervisado,c2,0.001,0.013,0.73,0.829,0.498,0.688
+especialista -> no supervisado,c3,-0.021,-0.002,0.757,0.854,0.522,0.734
+especialista -> no supervisado,c4,-0.003,0.005,0.604,0.674,0.276,0.46
+especialista -> no supervisado,emb,0.005,0.017,0.291,0.355,0.208,0.271
+"misma tarea, otra arquitectura",c1,0.04,-0.014,0.752,0.775,0.637,0.632
+"misma tarea, otra arquitectura",c2,0.013,-0.02,0.784,0.881,0.61,0.737
+"misma tarea, otra arquitectura",c3,0.008,-0.009,0.968,1.003,0.694,0.966
+"misma tarea, otra arquitectura",c4,-0.081,-0.056,0.999,1.0,0.674,1.0
+"misma tarea, otra arquitectura",emb,-0.188,-0.027,1.0,1.0,1.0,1.0
+"misma tarea, otra semilla",c1,-0.031,-0.013,0.699,0.808,0.664,0.509
+"misma tarea, otra semilla",c2,0.023,0.032,0.861,0.928,0.74,0.785
+"misma tarea, otra semilla",c3,0.026,0.037,0.994,0.999,0.943,0.992
+"misma tarea, otra semilla",c4,0.207,-0.1,1.0,1.0,1.0,1.0
+"misma tarea, otra semilla",emb,0.139,0.142,1.0,1.0,1.0,1.0
+no supervisado -> especialista,c1,-0.018,0.021,0.752,0.826,0.578,0.583
+no supervisado -> especialista,c2,-0.001,-0.002,0.709,0.876,0.514,0.675
+no supervisado -> especialista,c3,-0.017,-0.014,0.739,0.932,0.399,0.746
+no supervisado -> especialista,c4,0.009,0.001,0.76,0.951,0.306,0.762
+no supervisado -> especialista,emb,-0.005,-0.004,0.378,0.574,0.29,0.415
+tareas distintas,c1,0.003,0.005,0.59,0.718,0.479,0.452
+tareas distintas,c2,0.004,-0.004,0.539,0.734,0.341,0.483
+tareas distintas,c3,-0.001,0.001,0.56,0.813,0.218,0.562
+tareas distintas,c4,0.005,0.004,0.517,0.736,0.02,0.358
+tareas distintas,emb,-0.001,0.002,0.269,0.374,0.004,0.127

@@ -1,0 +1,43 @@
+{
+  "python": "3.13.12",
+  "torch": "2.13.0+cu132",
+  "cuda": true,
+  "nucleos_cpu": 12,
+  "cpu": "AMD64 Family 23 Model 113 Stepping 0, AuthenticAMD",
+  "gpu": "NVIDIA GeForce GTX 1660 SUPER",
+  "memoria_gpu_gb": 6.44,
+  "ram_gb": 17.12,
+  "ram_libre_gb": 4.93,
+  "segundos_lectura_h5": 68.8,
+  "n_por_split": {
+    "train": 100000,
+    "anclas": 10000,
+    "eval": 10000
+  },
+  "balance_min_max": {
+    "train/floor_hue": 0.972,
+    "train/wall_hue": 0.974,
+    "train/object_hue": 0.976,
+    "train/scale": 0.983,
+    "train/shape": 0.981,
+    "train/orientation": 0.964,
+    "anclas/floor_hue": 0.884,
+    "anclas/wall_hue": 0.848,
+    "anclas/object_hue": 0.947,
+    "anclas/scale": 0.912,
+    "anclas/shape": 0.966,
+    "anclas/orientation": 0.881,
+    "eval/floor_hue": 0.897,
+    "eval/wall_hue": 0.888,
+    "eval/object_hue": 0.907,
+    "eval/scale": 0.934,
+    "eval/shape": 0.92,
+    "eval/orientation": 0.86
+  },
+  "epoch_prueba": {
+    "segundos": 48.2,
+    "perdida_final": 0.0,
+    "memoria_gpu_max_gb": 1.67,
+    "n_train": 100000
+  }
+}

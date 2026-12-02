@@ -17,6 +17,11 @@ results/manifold_walk/**/validation_steps.csv
 results/manifold_walk/**/strips/
 results/manifold_walk/**/validation_strips/
 
+# Hub: datos, embeddings y logs regenerables. Se conservan resultados, figuras y notas.
+hub/salidas/datos/
+hub/salidas/embeddings/
+hub/salidas/logs/
+
 # Checkpoints y experimentos pesados
 experiments/**/checkpoints/
 experiments/**/*.pth

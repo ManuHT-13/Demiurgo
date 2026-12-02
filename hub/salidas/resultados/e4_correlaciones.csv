@@ -1,0 +1,33 @@
+puntuacion,grupo,spearman,p,n
+retrieval_anclas,todos,0.557,6.242306563152414e-115,1400
+retrieval_anclas,aleatorio -> especialista,0.662,2.730407451781397e-20,150
+retrieval_anclas,especialista -> no supervisado,0.613,7.910818897058575e-17,150
+retrieval_anclas,"misma tarea, otra arquitectura",-0.095,0.34621425947142587,100
+retrieval_anclas,"misma tarea, otra semilla",-0.106,0.2956661116039547,100
+retrieval_anclas,no supervisado -> especialista,0.509,2.904566320908044e-11,150
+retrieval_anclas,otros,0.392,9.542106917383103e-09,200
+retrieval_anclas,tareas distintas,0.731,7.424086247425649e-93,550
+similitud_procrustes,todos,0.642,2.4933331269964748e-163,1400
+similitud_procrustes,aleatorio -> especialista,0.731,2.2356924826252078e-26,150
+similitud_procrustes,especialista -> no supervisado,0.452,6.511710674223448e-09,150
+similitud_procrustes,"misma tarea, otra arquitectura",0.018,0.8561443857099446,100
+similitud_procrustes,"misma tarea, otra semilla",0.019,0.8538401207795089,100
+similitud_procrustes,no supervisado -> especialista,0.597,7.779004632283104e-16,150
+similitud_procrustes,otros,0.3,1.5922763089337393e-05,200
+similitud_procrustes,tareas distintas,0.819,3.676502132871873e-134,550
+estabilidad_grados,todos,0.515,1.0238979203563845e-95,1400
+estabilidad_grados,aleatorio -> especialista,0.651,1.78690350377994e-19,150
+estabilidad_grados,especialista -> no supervisado,0.524,6.066945688005999e-12,150
+estabilidad_grados,"misma tarea, otra arquitectura",-0.122,0.2280874178748898,100
+estabilidad_grados,"misma tarea, otra semilla",-0.117,0.244845439585662,100
+estabilidad_grados,no supervisado -> especialista,0.507,3.5266963429158624e-11,150
+estabilidad_grados,otros,0.231,0.0009744002083440761,200
+estabilidad_grados,tareas distintas,0.79,9.833081765336393e-119,550
+cka,todos,0.641,1.185805040745207e-162,1400
+cka,aleatorio -> especialista,0.763,7.517223780047521e-30,150
+cka,especialista -> no supervisado,0.19,0.02001480731494297,150
+cka,"misma tarea, otra arquitectura",0.03,0.7682435177030781,100
+cka,"misma tarea, otra semilla",0.024,0.8149840976915064,100
+cka,no supervisado -> especialista,0.625,1.2627188462198139e-17,150
+cka,otros,0.191,0.0066933876009534245,200
+cka,tareas distintas,0.803,3.0101491166482754e-125,550
