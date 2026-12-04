@@ -1,0 +1,13 @@
+categoria,capa,procrustes,blanqueada,ridge,aleatoria
+autoencoder -> especialista,c2,0.362,0.452,0.374,-0.002
+autoencoder -> especialista,c3,0.166,0.49,0.268,0.004
+autoencoder -> especialista,c4,0.13,0.519,0.424,-0.001
+"misma tarea, otra semilla",c2,0.943,0.944,0.868,-0.05
+"misma tarea, otra semilla",c3,0.994,0.991,0.946,0.051
+"misma tarea, otra semilla",c4,1.004,1.004,0.99,0.007
+sin_entrenar -> especialista,c2,0.257,0.477,0.347,-0.005
+sin_entrenar -> especialista,c3,0.161,0.455,0.217,-0.0
+sin_entrenar -> especialista,c4,0.031,0.345,0.186,0.001
+tareas distintas,c2,0.573,0.647,0.503,0.007
+tareas distintas,c3,0.378,0.572,0.437,0.005
+tareas distintas,c4,0.232,0.453,0.342,0.001

@@ -48,6 +48,7 @@ def main():
     parser.add_argument("--n_train", type=int, default=20000)
     parser.add_argument("--permutaciones", type=int, default=200)
     parser.add_argument("--modelos", nargs="*")
+    parser.add_argument("--salida", default="contenido_por_capa")
     args = parser.parse_args()
     cfg = cargar_config(args.config)
     fijar_semilla(cfg["semilla"])
@@ -88,15 +89,15 @@ def main():
             print(modelo, capa, [(f["factor"][:5], f["sonda"], f["cka"]) for f in filas[-6:]], flush=True)
         torch.save(sondas, ruta_salida(cfg, "sondas", f"{modelo}.pt"))
 
-    with open(ruta_salida(cfg, "resultados", "contenido_por_capa.csv"), "w", newline="") as f:
+    with open(ruta_salida(cfg, "resultados", f"{args.salida}.csv"), "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(filas[0]))
         w.writeheader()
         w.writerows(filas)
-    figura(cfg, filas, modelos)
+    figura(cfg, filas, modelos, args.salida)
     apuntar_tiempo(cfg, "E2", time.time() - t0)
 
 
-def figura(cfg, filas, modelos):
+def figura(cfg, filas, modelos, nombre):
     fig, ejes = plt.subplots(2, len(modelos), figsize=(2.3 * len(modelos), 5.5), sharey=True)
     for i, modelo in enumerate(modelos):
         sonda = np.zeros((len(FACTORES), len(CAPAS)))
@@ -121,7 +122,7 @@ def figura(cfg, filas, modelos):
     ejes[0, 0].set_ylabel("sonda lineal\n(0 = azar, 1 = perfecta)", fontsize=8)
     ejes[1, 0].set_ylabel("CKA con el target ideal\n(vacío = no supera p99 del nulo)", fontsize=8)
     plt.tight_layout()
-    plt.savefig(ruta_salida(cfg, "figuras", "e2_contenido_por_capa.png"), dpi=140)
+    plt.savefig(ruta_salida(cfg, "figuras", f"e2_{nombre}.png"), dpi=140)
 
 
 if __name__ == "__main__":

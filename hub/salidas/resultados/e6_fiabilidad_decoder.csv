@@ -1,0 +1,9 @@
+capa,mapa,spearman_distancia_ssim,n
+c3,aleatoria,-0.207,84800
+c3,blanqueada,-0.392,84800
+c3,procrustes,-0.426,84800
+c3,ridge,-0.328,84800
+emb,aleatoria,0.177,101760
+emb,blanqueada,-0.405,101760
+emb,procrustes,-0.124,101760
+emb,ridge,-0.215,101760

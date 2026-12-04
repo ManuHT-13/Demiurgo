@@ -1,0 +1,31 @@
+cat,capa_B,procrustes,blanqueo_0.25,blanqueo_0.5,blanqueo_0.75,blanqueada
+aleatorio -> especialista,c1,0.47,0.52,0.56,0.6,0.61
+aleatorio -> especialista,c2,0.3,0.34,0.4,0.43,0.44
+aleatorio -> especialista,c3,0.24,0.31,0.39,0.45,0.45
+aleatorio -> especialista,c4,0.16,0.27,0.4,0.49,0.47
+aleatorio -> especialista,emb,0.22,0.31,0.36,0.39,0.36
+especialista -> no supervisado,c1,0.47,0.52,0.57,0.62,0.62
+especialista -> no supervisado,c2,0.5,0.57,0.66,0.72,0.73
+especialista -> no supervisado,c3,0.52,0.6,0.69,0.77,0.76
+especialista -> no supervisado,c4,0.28,0.33,0.44,0.6,0.6
+especialista -> no supervisado,emb,0.21,0.24,0.29,0.36,0.29
+"misma tarea, otra arquitectura",c1,0.64,0.69,0.74,0.76,0.75
+"misma tarea, otra arquitectura",c2,0.61,0.67,0.74,0.8,0.78
+"misma tarea, otra arquitectura",c3,0.69,0.79,0.9,0.97,0.97
+"misma tarea, otra arquitectura",c4,0.67,0.76,0.89,0.99,1.0
+"misma tarea, otra arquitectura",emb,1.0,1.0,1.0,1.0,1.0
+"misma tarea, otra semilla",c1,0.66,0.69,0.71,0.71,0.7
+"misma tarea, otra semilla",c2,0.74,0.79,0.84,0.87,0.86
+"misma tarea, otra semilla",c3,0.94,0.97,0.99,0.99,0.99
+"misma tarea, otra semilla",c4,1.0,1.0,1.0,1.0,1.0
+"misma tarea, otra semilla",emb,1.0,1.0,1.0,1.0,1.0
+no supervisado -> especialista,c1,0.58,0.64,0.71,0.75,0.75
+no supervisado -> especialista,c2,0.51,0.58,0.65,0.71,0.71
+no supervisado -> especialista,c3,0.4,0.53,0.66,0.74,0.74
+no supervisado -> especialista,c4,0.31,0.4,0.57,0.75,0.76
+no supervisado -> especialista,emb,0.29,0.33,0.35,0.4,0.38
+tareas distintas,c1,0.48,0.52,0.56,0.59,0.59
+tareas distintas,c2,0.34,0.4,0.47,0.53,0.54
+tareas distintas,c3,0.22,0.31,0.44,0.55,0.56
+tareas distintas,c4,0.02,0.05,0.18,0.46,0.52
+tareas distintas,emb,0.0,0.01,0.05,0.21,0.27

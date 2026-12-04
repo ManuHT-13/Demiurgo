@@ -43,3 +43,24 @@ E5 hub emb,223.5,2026-12-02 23:15
 E5 hub c3,243.2,2026-12-02 23:19
 E5 hub c3,242.3,2026-12-02 23:23
 E5 hub emb,222.6,2026-12-02 23:27
+E4b deteccion blanqueada,55.0,2026-12-03 10:59
+E1 extraer autoencoder,5.4,2026-12-03 11:01
+E1 sin_entrenar,6.3,2026-12-03 11:01
+E1 modelos (total),13.3,2026-12-03 11:01
+E2,73.4,2026-12-03 11:03
+E7 no emparejada,43.3,2026-12-03 11:09
+E1 forma_s2,189.0,2026-12-03 11:16
+E1 color_s2,154.3,2026-12-03 11:18
+E1 escala_orient_s1,154.8,2026-12-03 11:21
+E1 escala_orient_s2,154.8,2026-12-03 11:24
+E1 modelos (total),669.5,2026-12-03 11:24
+E2,116.7,2026-12-03 11:26
+E3 alineacion,462.4,2026-12-03 11:33
+E3b stitching,807.6,2026-12-03 11:47
+E6 recorridos,620.5,2026-12-03 11:57
+E7 no emparejada,1452.7,2026-12-03 12:22
+E3 alineacion,239.1,2026-12-03 12:26
+E8 platón,16.3,2026-12-03 14:02
+E9 métrica inducida,83.0,2026-12-03 14:04
+E9 comprobaciones,40.9,2026-12-03 15:44
+E8b mundo flexible,11.8,2026-12-03 16:21

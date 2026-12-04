@@ -1,0 +1,85 @@
+categoria,capa,mapa,monotonia,monotonia_real,fidelidad,longitud_relativa,curvatura,curvatura_real,acc_recorrido,acc_resto,resto_constante,distancia_manifold,ssim
+aleatorio -> especialista,c3,aleatoria,0.792,0.553,0.554,1.278,78.938,84.181,0.093,0.124,0.697,3.489,0.19
+aleatorio -> especialista,c3,blanqueada,0.476,0.553,0.492,1.976,93.244,84.181,0.627,0.6,0.73,1.693,0.641
+aleatorio -> especialista,c3,procrustes,0.792,0.553,0.554,1.278,78.939,84.181,0.526,0.487,0.732,2.518,0.55
+aleatorio -> especialista,c3,ridge,0.489,0.553,0.567,1.116,88.685,84.181,0.632,0.594,0.761,1.4,0.665
+aleatorio -> especialista,c4,aleatoria,0.797,0.435,0.406,6.654,92.399,87.225,0.096,0.126,0.613,20.19,
+aleatorio -> especialista,c4,blanqueada,0.38,0.435,0.261,7.856,98.559,87.225,0.386,0.424,0.601,9.578,
+aleatorio -> especialista,c4,procrustes,0.797,0.435,0.406,6.654,92.4,87.225,0.431,0.417,0.718,18.58,
+aleatorio -> especialista,c4,ridge,0.389,0.435,0.265,3.821,97.082,87.225,0.442,0.474,0.659,8.23,
+aleatorio -> especialista,emb,aleatoria,0.777,0.365,0.334,11.752,96.921,88.27,0.103,0.132,0.582,78.844,0.237
+aleatorio -> especialista,emb,blanqueada,0.319,0.365,0.179,12.103,99.294,88.27,0.23,0.266,0.559,29.929,0.318
+aleatorio -> especialista,emb,procrustes,0.777,0.365,0.334,11.753,96.921,88.27,0.295,0.309,0.671,78.287,0.269
+aleatorio -> especialista,emb,ridge,0.333,0.365,0.189,5.437,97.705,88.27,0.252,0.292,0.607,31.411,0.329
+especialista -> no supervisado,c3,aleatoria,0.545,0.709,0.499,1.676,83.239,72.239,0.099,0.124,0.744,4.265,0.176
+especialista -> no supervisado,c3,blanqueada,0.61,0.709,0.719,1.76,84.471,72.239,0.576,0.627,0.784,1.557,0.649
+especialista -> no supervisado,c3,procrustes,0.545,0.709,0.499,1.676,83.239,72.239,0.36,0.42,0.743,3.268,0.392
+especialista -> no supervisado,c3,ridge,0.633,0.709,0.747,1.164,80.254,72.239,0.546,0.608,0.799,1.334,0.651
+especialista -> no supervisado,c4,aleatoria,0.435,0.702,0.369,0.901,87.226,77.232,0.096,0.125,0.861,4.345,
+especialista -> no supervisado,c4,blanqueada,0.517,0.702,0.566,2.297,93.303,77.232,0.582,0.644,0.757,2.341,
+especialista -> no supervisado,c4,procrustes,0.435,0.702,0.369,0.901,87.226,77.232,0.271,0.352,0.833,3.178,
+especialista -> no supervisado,c4,ridge,0.563,0.702,0.6,0.578,84.162,77.232,0.426,0.511,0.806,2.057,
+especialista -> no supervisado,emb,aleatoria,0.365,0.766,0.319,1.674,88.181,75.721,0.099,0.129,0.9,26.335,0.273
+especialista -> no supervisado,emb,blanqueada,0.467,0.766,0.432,7.124,96.427,75.721,0.293,0.372,0.646,20.136,0.423
+especialista -> no supervisado,emb,procrustes,0.365,0.766,0.319,1.674,88.181,75.721,0.186,0.289,0.901,22.528,0.294
+especialista -> no supervisado,emb,ridge,0.405,0.766,0.393,0.478,87.433,75.721,0.225,0.326,0.843,17.277,0.353
+"misma tarea, otra arquitectura",c3,aleatoria,0.583,0.583,0.567,1.307,80.389,80.389,0.099,0.135,0.743,3.636,0.197
+"misma tarea, otra arquitectura",c3,blanqueada,0.529,0.583,0.708,1.417,87.19,80.389,0.746,0.805,0.86,1.355,0.687
+"misma tarea, otra arquitectura",c3,procrustes,0.583,0.583,0.567,1.307,80.389,80.389,0.531,0.589,0.798,2.446,0.495
+"misma tarea, otra arquitectura",c3,ridge,0.532,0.583,0.729,1.006,79.808,80.389,0.719,0.791,0.873,1.186,0.672
+"misma tarea, otra arquitectura",c4,aleatoria,0.479,0.479,0.327,1.567,83.042,83.042,0.1,0.118,0.859,15.529,
+"misma tarea, otra arquitectura",c4,blanqueada,0.359,0.479,0.323,2.591,94.467,83.042,0.449,0.561,0.724,2.323,
+"misma tarea, otra arquitectura",c4,procrustes,0.479,0.479,0.327,1.567,83.042,83.042,0.224,0.331,0.779,9.506,
+"misma tarea, otra arquitectura",c4,ridge,0.422,0.479,0.355,1.181,83.548,83.042,0.32,0.453,0.781,2.253,
+"misma tarea, otra arquitectura",emb,aleatoria,0.395,0.395,0.217,1.269,87.435,87.435,0.1,0.128,0.945,84.156,0.233
+"misma tarea, otra arquitectura",emb,blanqueada,0.385,0.395,0.279,1.529,92.227,87.435,0.224,0.376,0.693,2.723,0.394
+"misma tarea, otra arquitectura",emb,procrustes,0.395,0.395,0.217,1.269,87.435,87.435,0.133,0.302,0.808,23.183,0.316
+"misma tarea, otra arquitectura",emb,ridge,0.348,0.395,0.226,0.661,88.771,87.435,0.122,0.293,0.873,1.888,0.367
+"misma tarea, otra semilla",c3,aleatoria,0.605,0.605,0.579,1.03,86.232,86.232,0.095,0.146,0.76,2.962,0.198
+"misma tarea, otra semilla",c3,blanqueada,0.625,0.605,0.776,1.085,88.798,86.232,0.74,0.818,0.869,1.179,0.678
+"misma tarea, otra semilla",c3,procrustes,0.605,0.605,0.579,1.03,86.232,86.232,0.634,0.703,0.813,1.492,0.554
+"misma tarea, otra semilla",c3,ridge,0.625,0.605,0.793,0.789,83.275,86.232,0.74,0.81,0.878,1.011,0.664
+"misma tarea, otra semilla",c4,aleatoria,0.397,0.397,0.27,1.072,89.423,89.423,0.101,0.153,0.936,27.537,
+"misma tarea, otra semilla",c4,blanqueada,0.402,0.397,0.35,1.327,95.92,89.423,0.31,0.452,0.696,1.748,
+"misma tarea, otra semilla",c4,procrustes,0.397,0.397,0.27,1.072,89.423,89.423,0.25,0.393,0.716,3.607,
+"misma tarea, otra semilla",c4,ridge,0.402,0.397,0.307,0.724,88.236,89.423,0.241,0.39,0.746,1.215,
+"misma tarea, otra semilla",emb,aleatoria,0.309,0.309,0.187,1.098,91.145,91.145,0.097,0.153,0.972,148.433,0.268
+"misma tarea, otra semilla",emb,blanqueada,0.309,0.309,0.232,1.285,95.806,91.145,0.137,0.316,0.718,2.406,0.392
+"misma tarea, otra semilla",emb,procrustes,0.309,0.309,0.187,1.098,91.145,91.145,0.124,0.302,0.752,27.315,0.303
+"misma tarea, otra semilla",emb,ridge,0.316,0.309,0.193,1.012,91.469,91.145,0.104,0.285,0.857,2.489,0.388
+no supervisado -> especialista,c3,aleatoria,0.709,0.545,0.499,1.191,72.233,83.236,0.098,0.133,0.712,3.456,0.209
+no supervisado -> especialista,c3,blanqueada,0.478,0.545,0.525,1.724,90.224,83.236,0.551,0.594,0.762,1.639,0.585
+no supervisado -> especialista,c3,procrustes,0.709,0.545,0.499,1.191,72.233,83.236,0.373,0.408,0.75,2.605,0.453
+no supervisado -> especialista,c3,ridge,0.529,0.545,0.601,0.876,85.02,83.236,0.533,0.58,0.807,1.425,0.581
+no supervisado -> especialista,c4,aleatoria,0.702,0.435,0.369,4.412,77.232,87.225,0.1,0.125,0.695,19.698,
+no supervisado -> especialista,c4,blanqueada,0.382,0.435,0.309,4.494,94.093,87.225,0.5,0.583,0.741,6.404,
+no supervisado -> especialista,c4,procrustes,0.702,0.435,0.369,4.412,77.232,87.225,0.366,0.421,0.781,16.451,
+no supervisado -> especialista,c4,ridge,0.443,0.435,0.339,2.26,88.479,87.225,0.518,0.601,0.794,5.673,
+no supervisado -> especialista,emb,aleatoria,0.766,0.365,0.319,6.431,75.721,88.181,0.098,0.132,0.687,81.239,0.232
+no supervisado -> especialista,emb,blanqueada,0.4,0.365,0.244,5.319,92.566,88.181,0.266,0.346,0.712,17.738,0.347
+no supervisado -> especialista,emb,procrustes,0.766,0.365,0.319,6.431,75.721,88.181,0.28,0.353,0.771,75.521,0.27
+no supervisado -> especialista,emb,ridge,0.406,0.365,0.262,1.778,91.376,88.181,0.269,0.347,0.785,18.57,0.351
+sin_entrenar -> especialista,c3,aleatoria,0.656,0.553,0.554,0.981,75.493,84.181,0.096,0.125,0.747,3.261,0.186
+sin_entrenar -> especialista,c3,blanqueada,0.516,0.553,0.586,1.766,92.645,84.181,0.708,0.689,0.788,1.635,0.677
+sin_entrenar -> especialista,c3,procrustes,0.656,0.553,0.554,0.981,75.493,84.181,0.461,0.458,0.758,2.258,0.513
+sin_entrenar -> especialista,c3,ridge,0.534,0.553,0.652,0.957,85.863,84.181,0.653,0.638,0.803,1.375,0.674
+sin_entrenar -> especialista,c4,aleatoria,0.697,0.435,0.38,3.74,81.146,87.224,0.105,0.135,0.717,19.581,
+sin_entrenar -> especialista,c4,blanqueada,0.428,0.435,0.304,5.497,93.936,87.224,0.478,0.534,0.692,8.172,
+sin_entrenar -> especialista,c4,procrustes,0.697,0.435,0.38,3.74,81.147,87.224,0.383,0.405,0.771,15.027,
+sin_entrenar -> especialista,c4,ridge,0.474,0.435,0.335,2.758,90.485,87.224,0.528,0.582,0.76,7.029,
+sin_entrenar -> especialista,emb,aleatoria,0.693,0.365,0.312,4.932,80.994,88.154,0.1,0.135,0.729,69.892,0.248
+sin_entrenar -> especialista,emb,blanqueada,0.449,0.365,0.227,6.825,89.215,88.154,0.204,0.252,0.691,30.467,0.303
+sin_entrenar -> especialista,emb,procrustes,0.693,0.365,0.312,4.932,80.994,88.154,0.22,0.245,0.762,53.898,0.268
+sin_entrenar -> especialista,emb,ridge,0.453,0.365,0.24,3.077,88.407,88.154,0.238,0.292,0.694,32.419,0.317
+tareas distintas,c3,aleatoria,0.537,0.537,0.505,1.646,84.971,84.971,0.098,0.132,0.717,3.439,0.188
+tareas distintas,c3,blanqueada,0.489,0.537,0.585,1.847,92.145,84.971,0.705,0.736,0.823,1.687,0.623
+tareas distintas,c3,procrustes,0.537,0.537,0.505,1.646,84.971,84.971,0.491,0.527,0.782,2.708,0.388
+tareas distintas,c3,ridge,0.493,0.537,0.626,1.09,86.983,84.971,0.696,0.73,0.842,1.412,0.631
+tareas distintas,c4,aleatoria,0.427,0.427,0.256,3.26,88.106,88.106,0.094,0.132,0.841,19.958,
+tareas distintas,c4,blanqueada,0.346,0.427,0.25,7.694,96.792,88.106,0.39,0.477,0.671,9.13,
+tareas distintas,c4,procrustes,0.427,0.427,0.256,3.26,88.106,88.106,0.253,0.319,0.845,16.624,
+tareas distintas,c4,ridge,0.391,0.427,0.267,1.654,89.656,88.106,0.364,0.453,0.782,9.532,
+tareas distintas,emb,aleatoria,0.364,0.364,0.177,3.564,87.933,87.933,0.097,0.12,0.887,70.194,0.239
+tareas distintas,emb,blanqueada,0.3,0.364,0.182,11.939,97.934,87.933,0.203,0.259,0.623,27.329,0.288
+tareas distintas,emb,procrustes,0.364,0.364,0.177,3.564,87.933,87.933,0.146,0.213,0.878,51.659,0.236
+tareas distintas,emb,ridge,0.297,0.364,0.164,1.02,90.657,87.933,0.184,0.242,0.831,34.468,0.297

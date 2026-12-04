@@ -1,0 +1,10 @@
+categoria,capa,procrustes,blanqueada,ridge,aleatoria
+"misma tarea, otra semilla",c2,0.982,0.967,0.9,0.038
+"misma tarea, otra semilla",c3,1.008,0.994,0.951,-0.004
+"misma tarea, otra semilla",c4,1.014,1.005,1.005,0.11
+sin_entrenar -> especialista,c2,0.233,0.471,0.355,-0.019
+sin_entrenar -> especialista,c3,0.163,0.43,0.224,0.018
+sin_entrenar -> especialista,c4,0.045,0.341,0.196,0.005
+tareas distintas,c2,0.562,0.651,0.525,0.025
+tareas distintas,c3,0.372,0.562,0.382,0.008
+tareas distintas,c4,0.234,0.456,0.34,0.008

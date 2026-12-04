@@ -1,0 +1,21 @@
+categoria,capa,contenido_donante,solo_etiquetas,procrustes,blanqueada,ridge,aleatoria
+autoencoder -> especialista,c1,0.788,,0.572,0.755,0.641,-0.009
+autoencoder -> especialista,c2,0.674,,0.45,0.556,0.514,-0.009
+autoencoder -> especialista,c3,0.664,,0.339,0.56,0.5,0.011
+autoencoder -> especialista,c4,0.695,,0.221,0.59,0.559,0.002
+autoencoder -> especialista,emb,0.654,,0.21,0.564,0.468,-0.006
+"misma tarea, otra semilla",c1,1.003,3.247,0.843,0.894,0.863,0.008
+"misma tarea, otra semilla",c2,1.002,2.134,0.807,0.836,0.843,-0.086
+"misma tarea, otra semilla",c3,1.0,1.414,0.895,0.975,0.963,-0.016
+"misma tarea, otra semilla",c4,1.0,1.282,0.985,0.99,0.993,-0.021
+"misma tarea, otra semilla",emb,1.0,1.287,0.992,0.993,0.992,0.22
+sin_entrenar -> especialista,c1,0.861,,0.442,0.775,0.613,0.006
+sin_entrenar -> especialista,c2,0.692,,0.274,0.59,0.453,0.001
+sin_entrenar -> especialista,c3,0.569,,0.152,0.478,0.361,0.011
+sin_entrenar -> especialista,c4,0.628,,0.094,0.568,0.481,0.008
+sin_entrenar -> especialista,emb,0.369,,0.087,0.34,0.218,0.003
+tareas distintas,c1,0.948,0.583,0.771,0.801,0.8,0.044
+tareas distintas,c2,0.832,0.397,0.616,0.685,0.684,0.028
+tareas distintas,c3,0.713,0.273,0.446,0.617,0.55,0.019
+tareas distintas,c4,0.598,0.251,0.279,0.571,0.407,0.002
+tareas distintas,emb,0.451,0.252,0.228,0.451,0.256,-0.002

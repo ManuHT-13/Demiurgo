@@ -1,0 +1,90 @@
+
+== transferencia_sondas
+c3 tareas distintas
+   contenido_donante  0.71 [0.69, 0.74] (n=48)
+   solo_etiquetas     0.27 [0.23, 0.32] (n=48)
+   procrustes         0.45 [0.41, 0.48] (n=48)
+   blanqueada         0.62 [0.59, 0.64] (n=48)
+   aleatoria          0.02 [-0.00, 0.04] (n=48)
+c3 sin_entrenar -> especialista
+   contenido_donante  0.57 [0.54, 0.60] (n=24)
+   procrustes         0.15 [0.11, 0.19] (n=24)
+   blanqueada         0.48 [0.45, 0.51] (n=24)
+   aleatoria          0.01 [-0.01, 0.03] (n=24)
+c3 autoencoder -> especialista
+   contenido_donante  0.66 [0.62, 0.70] (n=24)
+   procrustes         0.34 [0.30, 0.38] (n=24)
+   blanqueada         0.56 [0.52, 0.60] (n=24)
+   aleatoria          0.01 [-0.01, 0.03] (n=24)
+c3 misma tarea, otra semilla
+   contenido_donante  1.00 [0.99, 1.02] (n=8)
+   solo_etiquetas     1.41 [1.29, 1.54] (n=8)
+   procrustes         0.89 [0.86, 0.92] (n=8)
+   blanqueada         0.98 [0.96, 0.99] (n=8)
+   aleatoria          -0.02 [-0.13, 0.10] (n=8)
+c3 por red sin entrenar: {'sin_entrenar': {'procrustes': 0.12, 'blanqueada': 0.49}, 'sin_entrenar_s1': {'procrustes': 0.17, 'blanqueada': 0.49}, 'sin_entrenar_s2': {'procrustes': 0.17, 'blanqueada': 0.46}}
+c3 exceso procrustes - solo_etiquetas: 0.17 [0.14, 0.21] (n=48) positivo en 44 de 48
+c4 tareas distintas
+   contenido_donante  0.60 [0.56, 0.64] (n=48)
+   solo_etiquetas     0.25 [0.21, 0.29] (n=48)
+   procrustes         0.28 [0.24, 0.32] (n=48)
+   blanqueada         0.57 [0.54, 0.61] (n=48)
+   aleatoria          0.00 [-0.02, 0.02] (n=48)
+c4 sin_entrenar -> especialista
+   contenido_donante  0.63 [0.60, 0.66] (n=24)
+   procrustes         0.09 [0.08, 0.11] (n=24)
+   blanqueada         0.57 [0.56, 0.58] (n=24)
+   aleatoria          0.01 [0.00, 0.01] (n=24)
+c4 autoencoder -> especialista
+   contenido_donante  0.69 [0.67, 0.72] (n=24)
+   procrustes         0.22 [0.20, 0.24] (n=24)
+   blanqueada         0.59 [0.57, 0.61] (n=24)
+   aleatoria          0.00 [-0.01, 0.01] (n=24)
+c4 misma tarea, otra semilla
+   contenido_donante  1.00 [1.00, 1.00] (n=8)
+   solo_etiquetas     1.28 [1.20, 1.35] (n=8)
+   procrustes         0.98 [0.98, 0.99] (n=8)
+   blanqueada         0.99 [0.98, 1.00] (n=8)
+   aleatoria          -0.02 [-0.08, 0.03] (n=8)
+c4 por red sin entrenar: {'sin_entrenar': {'procrustes': 0.08, 'blanqueada': 0.57}, 'sin_entrenar_s1': {'procrustes': 0.1, 'blanqueada': 0.59}, 'sin_entrenar_s2': {'procrustes': 0.09, 'blanqueada': 0.54}}
+c4 exceso procrustes - solo_etiquetas: 0.03 [-0.01, 0.06] (n=48) positivo en 31 de 48
+procrustes: entrenados > sin entrenar en 118 de 120 (receptor x capa x semilla del control)
+blanqueada: entrenados > sin entrenar en 95 de 120 (receptor x capa x semilla del control)
+
+== transferencia_stitching
+c3 tareas distintas
+   procrustes         0.38 [0.33, 0.43] (n=48)
+   blanqueada         0.57 [0.54, 0.61] (n=48)
+   aleatoria          0.01 [-0.01, 0.02] (n=48)
+c3 sin_entrenar -> especialista
+   procrustes         0.16 [0.11, 0.21] (n=24)
+   blanqueada         0.45 [0.42, 0.49] (n=24)
+   aleatoria          -0.00 [-0.01, 0.01] (n=24)
+c3 autoencoder -> especialista
+   procrustes         0.17 [0.12, 0.22] (n=24)
+   blanqueada         0.49 [0.45, 0.53] (n=24)
+   aleatoria          0.00 [-0.00, 0.01] (n=24)
+c3 misma tarea, otra semilla
+   procrustes         0.99 [0.97, 1.01] (n=8)
+   blanqueada         0.99 [0.97, 1.00] (n=8)
+   aleatoria          0.05 [-0.00, 0.13] (n=8)
+c3 por red sin entrenar: {'sin_entrenar': {'procrustes': 0.14, 'blanqueada': 0.47}, 'sin_entrenar_s1': {'procrustes': 0.15, 'blanqueada': 0.48}, 'sin_entrenar_s2': {'procrustes': 0.2, 'blanqueada': 0.41}}
+c4 tareas distintas
+   procrustes         0.23 [0.19, 0.28] (n=48)
+   blanqueada         0.45 [0.41, 0.50] (n=48)
+   aleatoria          0.00 [-0.01, 0.01] (n=48)
+c4 sin_entrenar -> especialista
+   procrustes         0.03 [0.02, 0.04] (n=24)
+   blanqueada         0.34 [0.28, 0.40] (n=24)
+   aleatoria          0.00 [-0.00, 0.00] (n=24)
+c4 autoencoder -> especialista
+   procrustes         0.14 [0.10, 0.17] (n=24)
+   blanqueada         0.53 [0.48, 0.58] (n=24)
+   aleatoria          0.00 [-0.00, 0.00] (n=24)
+c4 misma tarea, otra semilla
+   procrustes         1.00 [0.99, 1.02] (n=8)
+   blanqueada         1.00 [0.99, 1.02] (n=8)
+   aleatoria          0.01 [-0.07, 0.07] (n=8)
+c4 por red sin entrenar: {'sin_entrenar': {'procrustes': 0.04, 'blanqueada': 0.33}, 'sin_entrenar_s1': {'procrustes': 0.03, 'blanqueada': 0.36}, 'sin_entrenar_s2': {'procrustes': 0.03, 'blanqueada': 0.35}}
+procrustes: entrenados > sin entrenar en 71 de 72 (receptor x capa x semilla del control)
+blanqueada: entrenados > sin entrenar en 64 de 72 (receptor x capa x semilla del control)

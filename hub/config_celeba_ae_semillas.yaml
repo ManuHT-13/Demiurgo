@@ -1,0 +1,38 @@
+# CelebA con tres autoencoders (2026-12-03): como config_celeba_ae.yaml más dos semillas del autoencoder. Rutas relativas a esta carpeta (hub/)
+repositorio_hf: tpremoli/CelebA-attrs     # CelebA a 128x128 con los 40 atributos y las particiones oficiales
+archivos:
+  train: data/train-00000-of-00003.parquet      # ~54.000 caras de la partición de entrenamiento
+  validacion: data/validation-00000-of-00001.parquet
+carpeta_raw: ../data/raw/celeba
+salidas: salidas_celeba_ae_semillas
+
+semilla: 0
+n_anclas: 10000     # de la validación; el resto de la validación es la evaluación
+n_train_sondas: 20000
+
+entrenamiento:
+  epocas: 5
+  lote: 256
+  lr: 0.001
+
+grupos:
+  pelo: [Black_Hair, Blond_Hair, Brown_Hair, Gray_Hair, Bangs, Wavy_Hair]
+  boca: [Smiling, Mouth_Slightly_Open, High_Cheekbones]
+  genero_edad: [Male, Young]
+  accesorios: [Eyeglasses, Wearing_Hat]
+
+modelos:
+  pelo_s0: {grupo: pelo, semilla: 0}
+  pelo_s1: {grupo: pelo, semilla: 1}
+  boca: {grupo: boca, semilla: 0}
+  genero_edad: {grupo: genero_edad, semilla: 0}
+  accesorios: {grupo: accesorios, semilla: 0}
+  sin_entrenar: {grupo: pelo, semilla: 0, sin_entrenar: true}
+  boca_s1: {grupo: boca, semilla: 1}
+  genero_edad_s1: {grupo: genero_edad, semilla: 1}
+  accesorios_s1: {grupo: accesorios, semilla: 1}
+  sin_entrenar_s1: {grupo: pelo, semilla: 1, sin_entrenar: true}
+  sin_entrenar_s2: {grupo: pelo, semilla: 2, sin_entrenar: true}
+  autoencoder: {grupo: pelo, semilla: 0, reconstruccion: true}   # la cabeza de pelo no se entrena; solo da forma al modelo
+  autoencoder_s1: {grupo: pelo, semilla: 1, reconstruccion: true}
+  autoencoder_s2: {grupo: pelo, semilla: 2, reconstruccion: true}

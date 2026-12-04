@@ -1,0 +1,62 @@
+# Ronda 2 (2026-12-03): config.yaml + semillas y controles. Mismas salidas; los resultados nuevos van con otro nombre.
+# Rutas relativas a esta carpeta (hub/)
+h5: ../data/raw/3dshapes.h5
+salidas: salidas
+notas: notas
+
+semilla: 0
+
+datos:
+  # Imágenes con las que se entrenaron las ResNet18: se sacan de anclas y evaluación
+  excluir_vistos:
+    - ../data/processed/3dshapes_shape_train_subset_seed43_n50000.npz
+    - ../data/processed/3dshapes_shape_train_subset_seed43_n512.npz
+  n_total: 120000     # subconjunto aleatorio uniforme de las 480.000
+  n_anclas: 10000
+  n_eval: 10000       # el resto es entrenamiento
+
+entrenamiento:
+  epocas: 3
+  lote: 256
+  lr: 0.001
+
+decoder:
+  epocas: 3
+  n_train: 50000
+  lote: 256
+  lr: 0.001
+  capas: [c3, emb]    # capa media y final
+
+# objetivo: lista de factores a clasificar, o "reconstruccion"
+modelos:
+  forma_s0: {objetivo: [shape], semilla: 0}
+  forma_s1: {objetivo: [shape], semilla: 1}
+  color_s0: {objetivo: [object_hue], semilla: 0}
+  color_s1: {objetivo: [object_hue], semilla: 1}
+  escala_orient: {objetivo: [scale, orientation], semilla: 0}
+  # Ronda 2: semillas extra de los especialistas y controles
+  forma_s2: {objetivo: [shape], semilla: 2}
+  color_s2: {objetivo: [object_hue], semilla: 2}
+  escala_orient_s1: {objetivo: [scale, orientation], semilla: 1}
+  escala_orient_s2: {objetivo: [scale, orientation], semilla: 2}
+  sin_entrenar: {objetivo: [shape], sin_entrenar: true, semilla: 0}
+  # Autoencoder de la compañera (ConvAutoencoder64 de main, latente 64). Vio el 70% de anclas y evaluación sin etiquetas.
+  autoencoder: {objetivo: reconstruccion, autoencoder: ../checkpoints/best_modelautoencoder.pt}
+  # ResNet18 ya entrenadas en main (64x64, partición 3dshapes_shape_split_seed42). Solo se extraen.
+  # Capas: c1 = stem, c2 = layer1, c3 = layer2, c4 = layer3, emb = layer4 con avgpool
+  r18_forma: {objetivo: [shape], resnet: ../experiments/3dshapes_resnet18_supervised_shape_n50000/checkpoints/best_model.pt}
+  r18_simclr: {objetivo: simclr, resnet: ../experiments/3dshapes_resnet18_simclr_n50000/checkpoints/best_model.pt}
+  r18_aleatorio: {objetivo: [shape], barajar: true, resnet: ../experiments/3dshapes_resnet18_random_labels_memorization_512/checkpoints/best_model.pt}
+
+hub:
+  capa: c3                     # se puede cambiar con --capa
+  modelos: [r18_forma, color_s0, escala_orient, r18_simclr]
+  candidatos: [forma_s0, forma_s1, color_s1, r18_aleatorio]   # para plug-in y redundancia
+  umbral_compartido: 0.5       # rho > 1/N + u*(1 - 1/N); rho = 1/N independientes, 1 idénticos
+  varianza_privada: 0.95
+  iteraciones_gpa: 20
+  n_forja: 500
+  epocas_decoder: 3
+
+# Juez entrenado: no se llegó a entrenar. Se usa JuezCompuesto (comun.py).
+juez: {objetivo: [floor_hue, wall_hue, object_hue, scale, shape, orientation], semilla: 100}

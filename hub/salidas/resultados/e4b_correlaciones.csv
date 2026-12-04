@@ -1,0 +1,13 @@
+mapa,puntuacion,spearman,p
+blanqueada,cka,0.211,1.5082383272328557e-15
+blanqueada,similitud_procrustes,0.24,1.0103128928877298e-19
+blanqueada,retrieval_anclas,0.115,1.5533828627335068e-05
+blanqueada,retrieval_blanqueado,0.379,6.368514618124209e-49
+blanqueada,correlacion_blanqueada,0.173,6.925258351712542e-11
+blanqueada,cca_top10,0.345,1.9229778168629335e-40
+procrustes,cka,0.634,2.899018419159808e-158
+procrustes,similitud_procrustes,0.63,1.0211189629163505e-155
+procrustes,retrieval_anclas,0.533,2.1934407434448833e-103
+procrustes,retrieval_blanqueado,0.605,9.323151696899903e-141
+procrustes,correlacion_blanqueada,0.506,5.357670658820302e-92
+procrustes,cca_top10,0.598,1.8290325806808945e-136

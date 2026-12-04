@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 import torch
 
-from comun import (DISPOSITIVO, FACTORES, RAIZ, ResNetCapas, apuntar_tiempo, cargar_config, cargar_datos,
+from comun import (DISPOSITIVO, FACTORES, RAIZ, AutoencoderCapas, ResNetCapas, apuntar_tiempo, cargar_config, cargar_datos,
                    cargar_encoder, fijar_semilla, indices_split, ruta_salida)
 from demiurgo.analysis.stitching import apply_map, fit_map, to_rows
 
@@ -36,6 +36,9 @@ class Cosible:
                 h = getattr(r, BLOQUES_RESNET[c])(h)
                 if c == capa:
                     return h
+        if isinstance(self.modelo, AutoencoderCapas):
+            # solo donante: las convoluciones del encoder hasta la capa (c4 sin ReLU)
+            return self.modelo.red.encoder_convs[:2 * BLOQUES_CNN.index(capa) + 2](x)
         h = x
         for c in BLOQUES_CNN:
             h = getattr(self.modelo, c)(h)
@@ -65,6 +68,7 @@ def main():
     parser.add_argument("--receptores", nargs="*", default=["forma_s0", "color_s0", "escala_orient", "r18_forma"])
     parser.add_argument("--n_ajuste", type=int, default=2000)
     parser.add_argument("--n_eval", type=int, default=2000)
+    parser.add_argument("--salida", default="e3b_stitching.csv")
     args = parser.parse_args()
     cfg = cargar_config(args.config)
     fijar_semilla(cfg["semilla"])
@@ -110,7 +114,7 @@ def main():
                                                 for t, fl in zip(mapas, filas[-len(mapas):])}, flush=True)
 
     df = pd.DataFrame(filas)
-    df.to_csv(ruta_salida(cfg, "resultados", "e3b_stitching.csv"), index=False)
+    df.to_csv(ruta_salida(cfg, "resultados", args.salida), index=False)
     apuntar_tiempo(cfg, "E3b stitching", time.time() - t0)
 
 

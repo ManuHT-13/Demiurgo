@@ -15,6 +15,12 @@ class Pca:
         return self.media + c @ self.base.T
 
 
+def rango(x, tolerancia=1e-5):
+    # componentes con varianza real; los canales muertos (p. ej. del autoencoder) darían divisiones por cero al blanquear
+    s = torch.linalg.svdvals(x - x.mean(0))
+    return int((s > tolerancia * s[0]).sum())
+
+
 def procrustes(a, b):
     # rotación R (k x k) que minimiza ||a R - b||
     u, _, vt = torch.linalg.svd(a.T @ b)
@@ -61,6 +67,12 @@ def ajustar(tipo, a, b, generador=None):
         sa, sb = a.std(0), b.std(0)
         r = procrustes(a / sa, b / sb)
         return lambda x: (x / sa) @ r * sb
+    if tipo.startswith("blanqueo_"):
+        # blanqueo parcial: cada componente se divide por std^beta (0 = procrustes, 1 = blanqueada)
+        beta = float(tipo.split("_")[1])
+        sa, sb = a.std(0) ** beta, b.std(0) ** beta
+        r, s = procrustes(a / sa, b / sb), escala_global(a / sa, b / sb)
+        return lambda x: s * (x / sa) @ r * sb
     if tipo == "ridge":
         w = ridge(a, b)
         return lambda x: x @ w

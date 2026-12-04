@@ -143,6 +143,8 @@ Revisión a posteriori de las decisiones que podían inclinar los resultados hac
 
 ## Siguientes pasos
 
+> **2026-12-03:** hechos los pasos 1-4 y 6; ver [2026-12-03-demiurgo-hub-ronda2.md](2026-12-03-demiurgo-hub-ronda2.md).
+
 1. **Semillas:** repetir E3 y E3b con 2-3 semillas por especialista (unos 3 min cada modelo) y dar intervalos.
 2. **Controles que faltan:** autoencoder y red sin entrenar (`python e1_modelos.py --modelos autoencoder sin_entrenar`, descomentándolos en `hub/config.yaml`).
 3. **Detección de capas con una puntuación blanqueada** (retrieval o correlación canónica media en el espacio blanqueado) para ver si se acerca al oráculo de la blanqueada.

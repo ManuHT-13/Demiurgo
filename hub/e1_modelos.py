@@ -126,7 +126,7 @@ def main():
 
     for nombre in nombres:
         t = time.time()
-        if "resnet" in specs[nombre] or (args.solo_extraer and nombre != "juez"):
+        if "resnet" in specs[nombre] or "autoencoder" in specs[nombre] or (args.solo_extraer and nombre != "juez"):
             extraer_embeddings(cfg, nombre, cargar_encoder(cfg, nombre, specs[nombre]), x, particion)
             apuntar_tiempo(cfg, f"E1 extraer {nombre}", time.time() - t)
             print(nombre, "extraído", flush=True)

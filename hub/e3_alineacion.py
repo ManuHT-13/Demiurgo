@@ -8,7 +8,7 @@ import torch.nn.functional as F
 
 from comun import (JuezCompuesto, CAPAS, DISPOSITIVO, FACTORES, apuntar_tiempo, cargar_config, cargar_datos, cargar_decoder,
                    cargar_embedding, cargar_encoder, fijar_semilla, indices_split, ruta_salida, ssim)
-from mapas import Pca, ajustar, angulo_medio, cka_lineal, procrustes
+from mapas import Pca, ajustar, angulo_medio, cka_lineal, procrustes, rango
 
 N_GALERIA = 2000
 N_DECODER = 1000
@@ -28,6 +28,7 @@ def main():
     parser.add_argument("--mapas", nargs="*", default=["procrustes", "blanqueada", "ridge", "mlp", "aleatoria", "barajada"])
     parser.add_argument("--salida", default="transferencia_por_capa_y_par.csv")
     parser.add_argument("--modelos", nargs="*")
+    parser.add_argument("--misma_capa", action="store_true", help="solo pares de capas a la misma profundidad")
     args = parser.parse_args()
     cfg = cargar_config(args.config)
     fijar_semilla(cfg["semilla"])
@@ -53,6 +54,7 @@ def main():
                 decoders[m, c] = cargar_decoder(cfg, m, c, emb[m, c]["eval"].shape[1])
 
     pcas = {}
+    rangos = {clave: rango(z["anclas"]) for clave, z in emb.items()}
 
     def pca(m, c, k):
         if (m, c, k) not in pcas:
@@ -65,10 +67,10 @@ def main():
             t_par = time.time()
             for la in CAPAS:
                 for lb in CAPAS:
-                    if A == B and la != lb:
+                    if (A == B or args.misma_capa) and la != lb:
                         continue
                     za, zb = emb[A, la], emb[B, lb]
-                    k = min(za["anclas"].shape[1], zb["anclas"].shape[1])
+                    k = min(rangos[A, la], rangos[B, lb])
                     pa, pb = pca(A, la, k), pca(B, lb, k)
                     a, b = pa.a_k(za["anclas"]), pb.a_k(zb["anclas"])
                     a_eval, b_eval = pa.a_k(za["eval"]), pb.a_k(zb["eval"])

@@ -52,3 +52,10 @@ Thumbs.db
 *.log
 wandb/
 lightning_logs/
+
+
+hub/salidas*/datos/
+hub/salidas*/embeddings/
+hub/salidas*/logs/
+hub/salidas/resultados/e6_puntos_decoder.csv
+hub/video/

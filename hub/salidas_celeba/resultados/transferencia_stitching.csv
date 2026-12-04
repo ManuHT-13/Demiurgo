@@ -1,0 +1,76 @@
+A,B,capa,categoria,procrustes,blanqueada,ridge,aleatoria
+pelo_s1,pelo_s0,c2,"misma tarea, otra semilla",0.9508,0.9476,0.9348,0.0472
+boca,pelo_s0,c2,tareas distintas,0.4787,0.6086,0.4616,0.0226
+genero_edad,pelo_s0,c2,tareas distintas,0.6117,0.6704,0.5824,-0.0035
+accesorios,pelo_s0,c2,tareas distintas,0.6661,0.7315,0.6205,0.0626
+sin_entrenar,pelo_s0,c2,sin_entrenar -> especialista,0.2622,0.5684,0.4078,-0.0064
+pelo_s1,pelo_s0,c3,"misma tarea, otra semilla",0.9926,0.9795,0.9355,-0.0097
+boca,pelo_s0,c3,tareas distintas,0.0643,0.2826,0.0078,-0.0116
+genero_edad,pelo_s0,c3,tareas distintas,0.4611,0.628,0.3293,-0.0032
+accesorios,pelo_s0,c3,tareas distintas,0.2963,0.4864,0.2522,-0.0078
+sin_entrenar,pelo_s0,c3,sin_entrenar -> especialista,0.15,0.3729,0.1372,0.0248
+pelo_s1,pelo_s0,c4,"misma tarea, otra semilla",0.99,0.9866,0.9838,0.0679
+boca,pelo_s0,c4,tareas distintas,0.053,0.2194,0.1146,-0.0278
+genero_edad,pelo_s0,c4,tareas distintas,0.3705,0.6128,0.4733,0.0864
+accesorios,pelo_s0,c4,tareas distintas,0.136,0.4051,0.2126,0.0044
+sin_entrenar,pelo_s0,c4,sin_entrenar -> especialista,0.0812,0.4615,0.3455,0.0057
+pelo_s0,pelo_s1,c2,"misma tarea, otra semilla",1.0131,0.9873,0.8656,0.0288
+boca,pelo_s1,c2,tareas distintas,0.4615,0.5833,0.4356,-0.0038
+genero_edad,pelo_s1,c2,tareas distintas,0.5066,0.6242,0.4639,0.0105
+accesorios,pelo_s1,c2,tareas distintas,0.4998,0.6942,0.5025,0.0238
+sin_entrenar,pelo_s1,c2,sin_entrenar -> especialista,0.3115,0.565,0.4271,-0.0279
+pelo_s0,pelo_s1,c3,"misma tarea, otra semilla",1.0227,1.0092,0.9667,0.0023
+boca,pelo_s1,c3,tareas distintas,0.1007,0.3203,0.0439,-0.0044
+genero_edad,pelo_s1,c3,tareas distintas,0.4156,0.5709,0.3853,-0.0375
+accesorios,pelo_s1,c3,tareas distintas,0.2789,0.5415,0.3322,-0.0158
+sin_entrenar,pelo_s1,c3,sin_entrenar -> especialista,0.0706,0.426,0.1269,-0.0063
+pelo_s0,pelo_s1,c4,"misma tarea, otra semilla",1.0388,1.0236,1.0255,0.1522
+boca,pelo_s1,c4,tareas distintas,0.1014,0.2848,0.1127,0.0033
+genero_edad,pelo_s1,c4,tareas distintas,0.4369,0.6228,0.5395,-0.0131
+accesorios,pelo_s1,c4,tareas distintas,0.1319,0.4606,0.2761,0.0188
+sin_entrenar,pelo_s1,c4,sin_entrenar -> especialista,0.0912,0.5267,0.3723,0.0068
+pelo_s0,boca,c2,tareas distintas,0.3576,0.515,0.2434,-0.0019
+pelo_s1,boca,c2,tareas distintas,0.3106,0.4903,0.209,0.0251
+genero_edad,boca,c2,tareas distintas,0.2798,0.4727,0.1667,0.0132
+accesorios,boca,c2,tareas distintas,0.397,0.4153,0.1763,-0.0232
+sin_entrenar,boca,c2,sin_entrenar -> especialista,0.0009,0.067,0.0118,-0.0032
+pelo_s0,boca,c3,tareas distintas,0.206,0.5772,0.2016,-0.0051
+pelo_s1,boca,c3,tareas distintas,0.2125,0.6685,0.2532,0.0321
+genero_edad,boca,c3,tareas distintas,0.4673,0.56,0.3992,0.0029
+accesorios,boca,c3,tareas distintas,0.3592,0.5918,0.4426,-0.0158
+sin_entrenar,boca,c3,sin_entrenar -> especialista,-0.0022,0.372,0.0038,0.0045
+pelo_s0,boca,c4,tareas distintas,0.132,0.2785,0.2613,0.0112
+pelo_s1,boca,c4,tareas distintas,0.2136,0.3678,0.3401,-0.0037
+genero_edad,boca,c4,tareas distintas,0.2543,0.4664,0.4073,0.0065
+accesorios,boca,c4,tareas distintas,0.1161,0.4131,0.3609,-0.0042
+sin_entrenar,boca,c4,sin_entrenar -> especialista,0.0292,0.2763,0.1482,0.0114
+pelo_s0,genero_edad,c2,tareas distintas,0.7569,0.7708,0.7415,-0.0412
+pelo_s1,genero_edad,c2,tareas distintas,0.6835,0.6972,0.7263,0.0399
+boca,genero_edad,c2,tareas distintas,0.6023,0.6279,0.6444,0.0653
+accesorios,genero_edad,c2,tareas distintas,0.7013,0.7161,0.709,0.1027
+sin_entrenar,genero_edad,c2,sin_entrenar -> especialista,0.3404,0.6297,0.5715,-0.0709
+pelo_s0,genero_edad,c3,tareas distintas,0.7557,0.7798,0.7419,0.0207
+pelo_s1,genero_edad,c3,tareas distintas,0.7146,0.8109,0.7533,0.001
+boca,genero_edad,c3,tareas distintas,0.2493,0.4957,0.4391,0.008
+accesorios,genero_edad,c3,tareas distintas,0.2911,0.5034,0.4456,-0.0007
+sin_entrenar,genero_edad,c3,sin_entrenar -> especialista,0.2412,0.4714,0.438,0.0
+pelo_s0,genero_edad,c4,tareas distintas,0.6132,0.7993,0.7701,0.0185
+pelo_s1,genero_edad,c4,tareas distintas,0.648,0.8171,0.7319,0.05
+boca,genero_edad,c4,tareas distintas,0.159,0.4051,0.3182,0.0
+accesorios,genero_edad,c4,tareas distintas,0.3572,0.5937,0.5381,0.0
+sin_entrenar,genero_edad,c4,sin_entrenar -> especialista,0.0223,0.4099,0.1134,0.0
+pelo_s0,accesorios,c2,tareas distintas,0.759,0.8457,0.7388,0.0925
+pelo_s1,accesorios,c2,tareas distintas,0.6906,0.7854,0.7263,-0.2346
+boca,accesorios,c2,tareas distintas,0.6,0.666,0.5952,0.0517
+genero_edad,accesorios,c2,tareas distintas,0.7449,0.8083,0.7097,0.2425
+sin_entrenar,accesorios,c2,sin_entrenar -> especialista,0.2524,0.5259,0.3548,0.0111
+pelo_s0,accesorios,c3,tareas distintas,0.5958,0.6645,0.5563,-0.043
+pelo_s1,accesorios,c3,tareas distintas,0.5871,0.6239,0.5597,0.0942
+boca,accesorios,c3,tareas distintas,0.225,0.3489,0.2791,0.0897
+genero_edad,accesorios,c3,tareas distintas,0.4092,0.6548,0.4531,0.0457
+sin_entrenar,accesorios,c3,sin_entrenar -> especialista,0.3576,0.5075,0.4147,0.0696
+pelo_s0,accesorios,c4,tareas distintas,0.1258,0.5621,0.324,0.0
+pelo_s1,accesorios,c4,tareas distintas,0.2045,0.5424,0.3349,0.0
+boca,accesorios,c4,tareas distintas,-0.0003,0.0637,0.0,0.0
+genero_edad,accesorios,c4,tareas distintas,0.1526,0.2982,0.0077,0.0
+sin_entrenar,accesorios,c4,sin_entrenar -> especialista,0.0,0.0305,0.0,0.0

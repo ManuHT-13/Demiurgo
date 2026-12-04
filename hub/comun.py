@@ -156,9 +156,36 @@ class ResNetCapas(nn.Module):
         return acts
 
 
+class AutoencoderCapas(nn.Module):
+    # ConvAutoencoder64 de main (checkpoint externo). c1-c4 son las cuatro convoluciones del encoder
+    # promediadas en el espacio y emb es el latente de 64.
+    def __init__(self, ruta_checkpoint):
+        super().__init__()
+        from demiurgo.models.conv_autoencoder import ConvAutoencoder64
+        checkpoint = torch.load(RAIZ / ruta_checkpoint, map_location="cpu", weights_only=False)
+        self.red = ConvAutoencoder64(checkpoint["config"]["model"]["latent_dim"])
+        self.red.load_state_dict(checkpoint["model_state_dict"])
+
+    def capas(self, x):
+        acts = {}
+        h = x
+        for i, nombre in enumerate(["c1", "c2", "c3", "c4"]):
+            h = self.red.encoder_convs[2 * i](h)
+            if i < 3:
+                h = self.red.encoder_convs[2 * i + 1](h)
+            acts[nombre] = h.mean(dim=(2, 3))
+        acts["emb"] = self.red.to_latent(h.flatten(start_dim=1))
+        return acts
+
+    def decodificar(self, z):
+        return self.red.decode(z)
+
+
 def crear_encoder(spec):
     if "resnet" in spec:
         return ResNetCapas(spec["resnet"])
+    if "autoencoder" in spec:
+        return AutoencoderCapas(spec["autoencoder"])
     if spec["objetivo"] == "reconstruccion":
         return Encoder()
     return Encoder({f: NUM_VALORES[f] for f in spec["objetivo"]})
@@ -166,7 +193,7 @@ def crear_encoder(spec):
 
 def cargar_encoder(cfg, nombre, spec):
     modelo = crear_encoder(spec)
-    if "resnet" in spec:
+    if "resnet" in spec or "autoencoder" in spec:
         return modelo.to(DISPOSITIVO).eval()
     modelo.load_state_dict(torch.load(ruta_salida(cfg, "modelos", f"{nombre}.pt"), map_location=DISPOSITIVO))
     return modelo.to(DISPOSITIVO).eval()
