@@ -1,0 +1,12 @@
+{
+ "nombre": "control_l1_n1000_s1",
+ "semilla": 1,
+ "lam": 1.0,
+ "ancho": 1.0,
+ "n_etiquetas": 1000,
+ "segundos_objetivo": 0.92,
+ "gflops_paso_tarea": 80.78,
+ "gflops_paso_geo": 66.25,
+ "parametros": 1272291,
+ "condicion": "control"
+}

@@ -1,0 +1,12 @@
+{
+ "nombre": "scratch_ancho0.5_n5000_s2",
+ "semilla": 2,
+ "lam": 0.0,
+ "ancho": 0.5,
+ "n_etiquetas": 5000,
+ "segundos_objetivo": 0.0,
+ "gflops_paso_tarea": 20.49,
+ "gflops_paso_geo": 0.0,
+ "parametros": 360307,
+ "condicion": "scratch"
+}

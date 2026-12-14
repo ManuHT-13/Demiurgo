@@ -1,0 +1,12 @@
+{
+ "nombre": "backbone_n300_s0",
+ "semilla": 0,
+ "lam": 0.0,
+ "ancho": 1.0,
+ "n_etiquetas": 300,
+ "segundos_objetivo": 0.0,
+ "gflops_paso_tarea": 80.78,
+ "gflops_paso_geo": 0.0,
+ "parametros": 1272291,
+ "condicion": "backbone"
+}

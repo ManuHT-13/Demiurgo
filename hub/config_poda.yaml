@@ -1,0 +1,24 @@
+# E11 (2026-12-04): poda de canales que conserva la métrica inducida. Usa modelos ya entrenados; no entrena nada.
+datos: salidas_celeba_semillas/datos
+salidas: salidas_poda
+
+grupos:
+  pelo: [Black_Hair, Blond_Hair, Brown_Hair, Gray_Hair, Bangs, Wavy_Hair]
+  boca: [Smiling, Mouth_Slightly_Open, High_Cheekbones]
+
+regularizador:          # solo para construir las mismas 256 caras y vecinas de E10
+  capa: c3
+  n_anclas: 256
+  k_vecinos: 8
+  reduccion: 4
+
+n_validacion: 5000
+fracciones: [0.1, 0.25, 0.5, 0.7, 0.85]
+
+modelos:
+  boca_a: {grupo: boca, ruta: salidas_geo/modelos/scratch_s0.pt}
+  boca_b: {grupo: boca, ruta: salidas_celeba_semillas/modelos/boca.pt}
+  boca_c: {grupo: boca, ruta: salidas_celeba_semillas/modelos/boca_s1.pt}
+  pelo_a: {grupo: pelo, ruta: salidas_geo/modelos/donante_pelo_s0.pt}
+  pelo_b: {grupo: pelo, ruta: salidas_celeba_semillas/modelos/pelo_s0.pt}
+  pelo_c: {grupo: pelo, ruta: salidas_celeba_semillas/modelos/pelo_s1.pt}

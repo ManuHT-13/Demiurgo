@@ -1,0 +1,26 @@
+# E12 (2026-12-04): elegir pares para un conjunto con E9, sin etiquetas. Usa modelos ya entrenados; no entrena nada.
+datos: salidas_celeba_semillas/datos
+salidas: salidas_conjuntos
+
+grupos:
+  pelo: [Black_Hair, Blond_Hair, Brown_Hair, Gray_Hair, Bangs, Wavy_Hair]
+  boca: [Smiling, Mouth_Slightly_Open, High_Cheekbones]
+
+regularizador:          # solo para construir las mismas 256 caras y vecinas de E10
+  capa: c3
+  n_anclas: 256
+  k_vecinos: 8
+  reduccion: 4
+
+n_validacion: 5000
+
+modelos:                # especialistas en boca con todas las etiquetas, de orígenes distintos
+  scratch: salidas_geo/modelos/scratch_s0.pt
+  backbone: salidas_geo/modelos/backbone_s0.pt
+  geo: salidas_geo/modelos/geo_l1_s0.pt
+  backbone_geo: salidas_geo/modelos/backbone_geo_l1_s0.pt
+  control: salidas_geo/modelos/control_l1_s0.pt
+  geo_l0.1: salidas_geo/modelos/geo_l0.1_s0.pt
+  geo_l10: salidas_geo/modelos/geo_l10_s0.pt
+  piloto_s0: salidas_celeba_semillas/modelos/boca.pt
+  piloto_s1: salidas_celeba_semillas/modelos/boca_s1.pt

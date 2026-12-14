@@ -1,0 +1,26 @@
+# E10 (2026-12-04): la métrica inducida de E9 como regularizador. Rutas relativas a esta carpeta (hub/)
+datos: salidas_celeba_semillas/datos     # las mismas caras y particiones que el piloto de CelebA
+salidas: salidas_geo
+
+entrenamiento:          # el presupuesto de los especialistas de CelebA (celeba_modelos.py)
+  epocas: 5
+  lote: 256
+  lr: 0.001
+
+grupos:
+  pelo: [Black_Hair, Blond_Hair, Brown_Hair, Gray_Hair, Bangs, Wavy_Hair]
+  boca: [Smiling, Mouth_Slightly_Open, High_Cheekbones]
+
+donante: pelo           # A
+receptor: boca          # B
+
+regularizador:
+  capa: c3
+  n_anclas: 256         # caras de entrenamiento fijas (semilla 0), las mismas en todas las ejecuciones
+  k_vecinos: 8          # como en E9: las 8 caras más cercanas en píxeles reducidos a 16x16
+  reduccion: 4
+  anclas_por_paso: 32   # en cada paso se usan 32 de las 256 (32 x 9 = 288 imágenes más por paso)
+  lam: 1.0              # elegido a priori; solo se cambia si otro valor gana en validación por más de 0,5 puntos
+
+n_validacion: 5000      # de la partición "anclas" del piloto; la partición "eval" es el test y no se usa para elegir nada
+semilla_control: 100    # la red sin entrenar del control usa semilla 100 + semilla de la ejecución

@@ -1,0 +1,12 @@
+{
+ "nombre": "geo_maestro_l1_ancho0.5_n1000_c3_s2",
+ "semilla": 2,
+ "lam": 1.0,
+ "ancho": 0.5,
+ "n_etiquetas": 1000,
+ "segundos_objetivo": 0.89,
+ "gflops_paso_tarea": 20.49,
+ "gflops_paso_geo": 16.82,
+ "parametros": 360307,
+ "condicion": "geo_maestro"
+}

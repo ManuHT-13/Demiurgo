@@ -1,0 +1,30 @@
+# E10b (2026-12-04): la métrica inducida como regularizador cuando B tiene pocas etiquetas.
+# B ve solo --n_etiquetas caras etiquetadas; el regularizador usa caras de todo train, sin sus etiquetas.
+datos: salidas_celeba_semillas/datos
+salidas: salidas_geo_pocas
+carpeta_donantes: salidas_geo/modelos               # los mismos especialistas en pelo (A) que en E10
+autoencoders: salidas_celeba_ae_semillas/modelos    # encoders de los autoencoders de CelebA del TFG (semillas 0-2)
+maestros: salidas_geo/modelos/scratch                # especialistas en boca con todas las etiquetas (E10, semillas 0-2)
+
+entrenamiento:
+  pasos: 1000           # presupuesto fijo en pasos (con 1.000 etiquetas son ~250 pasadas por los datos)
+  lote: 256
+  lr: 0.001
+
+grupos:
+  pelo: [Black_Hair, Blond_Hair, Brown_Hair, Gray_Hair, Bangs, Wavy_Hair]
+  boca: [Smiling, Mouth_Slightly_Open, High_Cheekbones]
+
+donante: pelo
+receptor: boca
+
+regularizador:
+  capa: c3
+  n_anclas: 2048        # más caras sin etiquetar que en E10 (256), para cubrir más manifold
+  k_vecinos: 8
+  reduccion: 4
+  anclas_por_paso: 32
+  lam: 1.0
+
+n_validacion: 5000
+semilla_control: 100

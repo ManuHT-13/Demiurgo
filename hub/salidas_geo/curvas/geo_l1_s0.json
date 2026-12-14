@@ -1,0 +1,11 @@
+{
+ "nombre": "geo_l1_s0",
+ "semilla": 0,
+ "lam": 1.0,
+ "ancho": 1.0,
+ "segundos_objetivo": 0.09,
+ "gflops_paso_tarea": 80.78,
+ "gflops_paso_geo": 66.25,
+ "parametros": 1272291,
+ "condicion": "geo"
+}

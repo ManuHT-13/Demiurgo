@@ -1,0 +1,12 @@
+{
+ "nombre": "kd_l1_ancho0.5_n300_s2",
+ "semilla": 2,
+ "lam": 1.0,
+ "ancho": 0.5,
+ "n_etiquetas": 300,
+ "segundos_objetivo": 1.16,
+ "gflops_paso_tarea": 20.49,
+ "gflops_paso_geo": 23.05,
+ "parametros": 360307,
+ "condicion": "kd"
+}
